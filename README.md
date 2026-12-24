@@ -1,69 +1,71 @@
-# Drum machine circular
+# Dream Machine V
 
-Um toca-discos que é um sequenciador de bateria. Cada som ocupa uma faixa do disco e toca quando o ponto passa pela agulha. Roda direto no navegador, sem instalar nada.
+A turntable that is a drum sequencer. Each sound lives on its own track of the disc and plays when its point passes the needle. It runs in the browser, with nothing to install.
 
-![Disco preto com oito faixas coloridas sobre um fundo granulado, com os controles embaixo](screenshot.jpg)
+![Black disc with eight colored tracks over a grainy background, with the controls below](screenshot.jpg)
 
-## O que ela faz
+## Features
 
-- 8 faixas, cada uma com 2 a 32 passos por volta (polirritmia)
-- Força por ponto: pontos maiores tocam mais forte
-- Segunda agulha, com posição livre, volume e escolha das faixas que lê
-- 9 grupos de sons: TR-707, TR-808, LinnDrum, CR-78, TR-505, Mini Pops, DMX, Buchla e PO-32
-- Scratch na borda do disco, com o ritmo seguindo por trás, e freada ao parar
-- Delay e reverb por faixa, com o delay preso ao BPM ou livre
-- Gravação ao vivo no disco, gravação em WAV e ritmo compartilhado por link
+- 8 tracks, each with 2 to 32 steps per turn (polyrhythm)
+- Strength per point: bigger points play louder
+- A second needle, with free position, its own volume and a choice of tracks to read
+- 9 sound kits: TR-707, TR-808, LinnDrum, CR-78, TR-505, Mini Pops, DMX, Buchla and PO-32
+- Scratch on the rim of the disc while the rhythm keeps going behind it, and a vinyl slow-down on stop
+- Delay and reverb per track, with the delay locked to the BPM or free
+- Mouse, keyboard and touch, including two hands at once on an iPad
+- Live recording onto the disc, WAV recording and rhythms shared by link
 
-## Como usar
+## How to play
 
-| Ação | Como |
+| Action | How |
 |---|---|
-| Marcar ou apagar um ponto | clique no disco |
-| Mudar a força | segure o ponto e arraste para cima ou para baixo |
-| Tocar e parar | espaço |
-| Tocar os sons | teclas 1 a 8 |
-| Gravar no disco | R, depois 1 a 8 |
-| Scratch | arraste a borda do disco |
-| Mover a agulha 2 | arraste o botão dela, ou use o controle de posição |
-| Desfazer e refazer | Ctrl+Z e Ctrl+Shift+Z |
+| Add or remove a point | click or tap the disc |
+| Change its strength | hold the point and drag up or down |
+| Paint several points | drag from an empty step (on a touchscreen, hold for a moment first) |
+| Start and stop | space |
+| Play the sounds | keys 1 to 8 |
+| Record onto the disc | R, then 1 to 8 |
+| Scratch | drag the rim of the disc |
+| Move needle 2 | drag its knob, or use the position slider |
+| Undo and redo | Ctrl+Z and Ctrl+Shift+Z |
 
-O ritmo fica salvo no navegador. "Copiar link" gera um endereço que abre o mesmo ritmo em outro aparelho.
+Your rhythm is saved in the browser. "Copy link" makes an address that opens the same rhythm on another device.
 
-## Publicar no GitHub Pages
+## Publish on GitHub Pages
 
-1. No repositório, abra **Settings > Pages**.
-2. Em **Source**, escolha **Deploy from a branch**.
-3. Escolha a branch **main** e a pasta **/ (root)**, e salve.
+1. In the repository, open **Settings > Pages**.
+2. Under **Source**, choose **Deploy from a branch**.
+3. Choose the **main** branch and the **/ (root)** folder, and save.
 
-Em alguns minutos a página abre em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+After a few minutes the page opens at `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/`.
 
-## Rodar no computador
+## Run it on your computer
 
-Abrir o `index.html` com dois cliques não carrega os sons, porque o navegador bloqueia. Use um servidor local nesta pasta:
+Opening `index.html` with a double click does not load the sounds, because the browser blocks them. Use a local server in this folder:
 
 ```
 python3 -m http.server
 ```
 
-Depois abra http://localhost:8000.
+Then open http://localhost:8000.
 
-## Código
+## Code
 
-Tudo está em `index.html`, sem build nem dependências; só a fonte Inter vem do Google Fonts. Passos, agulhas, máquinas, faixas e cores são ajustados no início do script.
+Everything is in `index.html`, with no build step and no dependencies; only the Inter font comes from Google Fonts. Steps, needles, machines, tracks, colors and the direction of the spin are set at the top of the script.
 
 ## Samples
 
-Gravações das máquinas originais, em `sounds/`. Projeto sem vínculo com Roland, Linn, Korg, Oberheim, Buchla ou Teenage Engineering; os nomes só identificam a origem ou a inspiração de cada som.
+Recordings of the original machines, in `sounds/`. This project is not affiliated with Roland, Linn, Korg, Oberheim, Buchla or Teenage Engineering; the names only identify the source or inspiration of each sound.
 
-| Máquina | Origem | Termos declarados |
+| Machine | Source | Stated terms |
 |---|---|---|
-| TR-707 | Francois Dion, via [@fluid-music/tr-707](https://www.npmjs.com/package/@fluid-music/tr-707) | domínio público, no README.txt do autor |
-| TR-808 | Michael Fischer (Technopolis, 1994), via [@fluid-music/tr-808](https://www.npmjs.com/package/@fluid-music/tr-808) | gratuito, sem restrições no texto do autor |
-| LinnDrum LM-2 | [oramics/sampled](https://github.com/oramics/sampled), de machines.hyperreal.org | listado como domínio público |
-| CR-78 | [oramics/sampled](https://github.com/oramics/sampled), de boxedear.com | listado como domínio público |
-| TR-505 | [oramics/sampled](https://github.com/oramics/sampled), de progsounds.com | listado como domínio público |
-| Mini Pops | [voxlab no Freesound](https://freesound.org/people/voxlab/packs/37034/), a partir de gravações de schafferdavid (versão de prévia em alta qualidade, com silêncios cortados) | CC0 |
+| TR-707 | Francois Dion, via [@fluid-music/tr-707](https://www.npmjs.com/package/@fluid-music/tr-707) | public domain, in the author's README.txt |
+| TR-808 | Michael Fischer (Technopolis, 1994), via [@fluid-music/tr-808](https://www.npmjs.com/package/@fluid-music/tr-808) | free, with no restrictions in the author's text |
+| LinnDrum LM-2 | [oramics/sampled](https://github.com/oramics/sampled), from machines.hyperreal.org | listed as public domain |
+| CR-78 | [oramics/sampled](https://github.com/oramics/sampled), from boxedear.com | listed as public domain |
+| TR-505 | [oramics/sampled](https://github.com/oramics/sampled), from progsounds.com | listed as public domain |
+| Mini Pops | [voxlab on Freesound](https://freesound.org/people/voxlab/packs/37034/), from recordings by schafferdavid (high-quality preview version, with silences trimmed) | CC0 |
 
-Os sons da Mini Pops marcados com * são recriados por síntese.
+The Mini Pops sounds marked with * are recreated by synthesis.
 
-DMX, Buchla e PO-32 não usam samples: são recriações por síntese, feitas no próprio `index.html` (objeto `SYNTHS`).
+DMX, Buchla and PO-32 use no samples: they are synthesized recreations, made in `index.html` itself (the `SYNTHS` object).
