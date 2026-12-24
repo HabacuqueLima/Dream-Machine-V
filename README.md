@@ -10,7 +10,7 @@ A turntable that is a drum sequencer. Each sound lives on its own track of the d
 - Strength per point: bigger points play louder
 - A second needle, with free position, its own volume and a choice of tracks to read
 - 9 sound kits: TR-707, TR-808, LinnDrum, CR-78, TR-505, Mini Pops, DMX, Buchla and PO-32
-- Scratch on the rim of the disc while the rhythm keeps going behind it, and a vinyl slow-down on stop
+- Scratch anywhere on the spinning disc while the rhythm keeps going behind it, and a vinyl slow-down on stop
 - Delay and reverb per track, with the delay locked to the BPM or free
 - Mouse, keyboard and touch, including two hands at once on an iPad
 - Live recording onto the disc, WAV recording and rhythms shared by link
@@ -19,13 +19,13 @@ A turntable that is a drum sequencer. Each sound lives on its own track of the d
 
 | Action | How |
 |---|---|
-| Add or remove a point | click or tap the disc |
+| Add or remove a point | with the disc stopped, click or tap it |
 | Change its strength | hold the point and drag up or down |
 | Paint several points | drag from an empty step (on a touchscreen, hold for a moment first) |
 | Start and stop | space |
 | Play the sounds | keys 1 to 8 |
 | Record onto the disc | R, then 1 to 8 |
-| Scratch | drag the rim of the disc |
+| Scratch | drag anywhere on the spinning disc (only the rim when it is stopped) |
 | Move needle 2 | drag its knob, or use the position slider |
 | Undo and redo | Ctrl+Z and Ctrl+Shift+Z |
 
