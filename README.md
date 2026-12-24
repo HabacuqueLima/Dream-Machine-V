@@ -1,5 +1,7 @@
 # Dream Machine V
 
+**[Open the live app](https://dream-machine-v.pages.dev)** · [Support the project](https://buymeacoffee.com/cafecanela)
+
 A turntable that is a drum sequencer. Each sound lives on its own track of the disc and plays when its point passes the needle. It runs in the browser, with nothing to install.
 
 ![Black disc with eight colored tracks over a grainy background, with the controls below](screenshot.jpg)
@@ -31,13 +33,20 @@ A turntable that is a drum sequencer. Each sound lives on its own track of the d
 
 Your rhythm is saved in the browser. "Copy link" makes an address that opens the same rhythm on another device.
 
-## Publish on GitHub Pages
+## Live app
 
-1. In the repository, open **Settings > Pages**.
-2. Under **Source**, choose **Deploy from a branch**.
-3. Choose the **main** branch and the **/ (root)** folder, and save.
+The app is published on **Cloudflare Pages** and is ready to use in a browser:
 
-After a few minutes the page opens at `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/`.
+**https://dream-machine-v.pages.dev**
+
+The site is automatically updated from the `main` branch when changes are pushed to this GitHub repository.
+
+## Support
+
+If you find Dream Machine V useful, you can support its development with a voluntary contribution:
+
+**https://buymeacoffee.com/cafecanela**
+
 
 ## Run it on your computer
 
