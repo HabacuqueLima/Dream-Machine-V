@@ -61,6 +61,7 @@ option{color:#1b1814;background:#eee5d2}
 .len{text-align:center;text-align-last:center;font-variant-numeric:tabular-nums;text-overflow:clip}
 .m{color:#1b1814a0}.m[aria-pressed=true]{color:var(--paper);background:var(--ink)}
 .acts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;border-top:1px solid var(--hair);padding-top:6px}
+.support{grid-column:1/-1;border-top:1px solid var(--hair);padding-top:10px;display:grid;gap:8px;text-align:center;text-transform:none}.support p{color:var(--ink);max-width:42ch;margin:0 auto}.support a{display:inline-block;justify-self:center;padding:9px 16px;border:1px solid var(--ink);border-radius:999px;background:#ffdd00;color:#171717;text-decoration:none;font:500 11px/1.4 Inter,"Helvetica Neue",Arial,sans-serif;text-transform:none}.support a:focus-visible{outline:1.5px solid var(--blue);outline-offset:3px}
 details{text-transform:none}summary{cursor:pointer;list-style:none;text-transform:lowercase;min-height:var(--h);width:max-content}summary::-webkit-details-marker{display:none}
 #wav[aria-pressed=true]{color:var(--red);font-weight:500;font-variant-numeric:tabular-nums}
 #link{font:inherit;width:100%;height:var(--h);padding:0 6px;border:1px solid var(--hair);background:none;color:inherit;text-transform:none}
@@ -102,6 +103,7 @@ input::-webkit-slider-thumb{width:34px;height:var(--h);border-radius:0;backgroun
 <p id="err" class="foot" hidden>Some sounds did not load. Reload the page.</p>
 <div id="tracks"></div>
 <details class="foot"><summary>help</summary><p>With the disc stopped, click or tap it to add or remove a point. Hold a point and drag up or down to change its strength: bigger plays louder. Drag from an empty step to paint several; on a touchscreen, hold for a moment first. The number on each track is how many steps it has per turn; different numbers make polyrhythms. Space starts and stops. While it spins, drag anywhere on the disc to brake, speed up or scratch: the rhythm keeps going behind it and comes back in place when you let go. With the disc stopped, only its rim scratches. With live record on (R), the numbered buttons or keys 1 to 8 write the point under needle 1. Drag needle 2 along the rim to any position. The colored dots choose which tracks each needle reads. On each track, d turns on delay, r reverb, m mutes and s solos it. The division locks the delay to the BPM; moving the delay time sets it back to free. Record wav captures everything you hear until you stop it. Copy link stores the rhythm, sounds and settings in the address. Sounds marked with * are recreated by synthesis.</p></details>
+<div class="support"><h2 style="font:500 12px/1.4 Inter,'Helvetica Neue',Arial,sans-serif;margin:0">enjoying dream machine v?</h2><p>if you enjoy this project, consider supporting its development.</p><a href="https://buymeacoffee.com/cafecanela" target="_blank" rel="noopener noreferrer">support this project</a><p>thank you for keeping independent projects alive.</p></div>
 <div id="live" class="sr" aria-live="polite"></div>
 </section>
 </main>
