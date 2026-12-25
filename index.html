@@ -753,7 +753,7 @@ function arm(now,j){
   g.fillStyle=edge;g.beginPath();g.arc(r,0,band*(.07+.3*f)+1.2,0,TAU);g.fill();
   g.fillStyle=bar;g.beginPath();g.arc(r,0,band*(.07+.3*f),0,TAU);g.fill()});
  g.translate(b,0);g.rotate(-NEEDLE-SPIN*N.at*TAU);g.drawImage(j?moon:sun,-h,-h,h*2,h*2);
- g.fillStyle=j?'#14131f':'#fff3d8';g.font=`500 ${Math.max(9,R*.042)}px Inter,Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(ROMAN[j],0,R*.003);
+ g.fillStyle=j?'#14131f':'#fff3d8';g.font=`600 ${Math.max(10,R*.05)}px Georgia,"Times New Roman",serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(ROMAN[j],0,R*.003);
  g.restore();
 }
 
