@@ -30,6 +30,8 @@ A turntable that is a drum sequencer. Each sound lives on its own track of the d
 | Record onto the disc | R, then 1 to 8 |
 | Scratch | drag anywhere on the spinning disc (only the rim when it is stopped) |
 | Move needle II | drag its knob, or use the position slider |
+| Clear one track | drag its numbered button downwards |
+| Center a pan | double-click its slider |
 | Undo and redo | Ctrl+Z and Ctrl+Shift+Z |
 
 Your rhythm is saved in the browser. "Copy link" makes an address that opens the same rhythm on another device.
