@@ -17,7 +17,7 @@ A turntable that is a drum sequencer. Each sound lives on its own track of the d
 - Each track can take a sound from any kit, picked from a folder per kit
 - Stereo pan for each track
 - Probability and pitch for needle II, and its angle can be typed
-- Metronome with accented strong beats
+- Metronome with an accent on beat 1
 - Mouse, keyboard and touch, including two hands at once on an iPad
 - Live recording onto the disc, WAV recording and rhythms shared by link
 

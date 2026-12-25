@@ -119,7 +119,7 @@ input::-webkit-slider-thumb{width:34px;height:var(--h);border-radius:0;backgroun
 <label for="swing">swing <b id="swingv"></b><input id="swing" type="range" min="0" max="60"></label>
 </div>
 <div class="line" role="group" aria-label="Steps per turn"><span>steps</span><div class="set" id="steps"></div></div>
-<div class="acts"><button id="undo">undo</button><button id="redo">redo</button><button id="clear">clear</button><button id="tap">tap</button><button id="click" aria-pressed="false" title="Metronome: beat 1 highest, beat 3 next. Not recorded in the WAV">click</button><button id="zero" title="Back to the start of the pattern">rewind</button></div>
+<div class="acts"><button id="undo">undo</button><button id="redo">redo</button><button id="clear">clear</button><button id="tap">tap</button><button id="click" aria-pressed="false" title="Metronome: beat 1 accented. Not recorded in the WAV">click</button><button id="zero" title="Back to the start of the pattern">rewind</button></div>
 <div class="acts"><button id="wav" title="Record everything you hear to WAV, scratch and effects included">record wav</button><button id="toss" hidden>discard</button><button id="share" title="Copy a link that opens this rhythm">copy link</button></div>
 <p id="note" aria-live="polite" hidden></p><input id="link" readonly aria-label="Rhythm link" hidden>
 </div>
@@ -479,9 +479,9 @@ function hit(i,t,vol,force=1,pitch=0){
  if(vol!==undefined){voices.add(src);src.onended=()=>voices.delete(src)}
  if(/^oh/.test(id))openHat=v;
  }
-// metronome, four beats per turn; the strong beats (1 and 3) are higher and louder
+// metronome, four beats per turn; only beat 1 is accented
 let clicking=false,beat=0;
-function tock(t,b){const [f,level]=[[1760,.5],[990,.16],[1320,.3],[990,.16]][((b%4)+4)%4],o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.06)}
+function tock(t,b){const [f,level]=b%4===0?[1760,.5]:[990,.16],o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.06)}
 // nextN[j][i]: next step of track i to reach needle j (can be negative before the first turn)
 function findNext(p){beat=Math.ceil(p*4-1e-6);nextN=st.needles.map(({at})=>{return disc().t.map((x,i)=>{let n=Math.floor((p-at)*x.length)-2;while(stepPos(n,i)+at<p-1e-7)n++;return n})});skip.clear()}
 const wrap=(n,i)=>{const s=disc().t[i].length;return(n%s+s)%s};
