@@ -63,15 +63,29 @@ option{color:#1b1814;background:#eee5d2}
 .lbl{grid-column:1;text-align:center;opacity:.6}.pan{grid-column:2/4}.panv{grid-column:4/-1;justify-self:start;padding-left:6px;font-variant-numeric:tabular-nums}
 .deg{cursor:text;touch-action:manipulation}.degin{width:5.5em;font:inherit;font-size:16px;background:transparent;color:inherit;border:0;border-bottom:1px solid;padding:0}
 .snd{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
-dialog{box-sizing:border-box;width:min(360px,calc(100vw - 24px));max-height:80vh;overflow-y:auto;padding:0 14px 14px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:10px;font-size:13px;overscroll-behavior:contain}
-dialog::backdrop{background:#0d0c1699}
-dialog .head{position:sticky;top:0;background:var(--paper);display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--hair)}dialog .head b{flex:1}
-dialog h2{margin:12px 0 2px;font-size:11px;font-weight:400;opacity:.6}
-dialog .list{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
-dialog .list button{min-height:36px;text-align:left;padding:4px 8px;border:1px solid var(--hair);border-radius:6px}
-dialog .folder::before{content:"";display:inline-block;width:14px;height:10px;margin-right:7px;background:var(--gold);clip-path:polygon(0 0,40% 0,52% 20%,100% 20%,100% 100%,0 100%)}
-dialog [aria-current=true]{border-color:var(--ink);font-weight:600}
-dialog [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+/* the picker looks like a small pocket synth: pale metal, a black screen and coloured knobs */
+dialog{box-sizing:border-box;width:min(380px,calc(100vw - 20px));max-height:82vh;max-height:82dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0;background:#d9dad7;color:#111;border:0;border-radius:18px;box-shadow:inset 0 1px 0 #fff,0 0 0 1px #8d8f8c,0 18px 50px #0008;font-size:13px}
+dialog::backdrop{background:#0d0c16a6}
+dialog .in{padding:0 12px 14px}
+dialog .head{position:sticky;top:0;z-index:1;background:#d9dad7;display:flex;align-items:center;gap:8px;padding:12px 0 10px}
+dialog .head b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#0c0c0c;color:#ff6a1f;font:500 13px/36px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:0 12px;border-radius:8px}
+dialog .head button{min-height:36px;min-width:52px;padding:0 10px;border-radius:18px;background:#f4f4f1;box-shadow:0 2px 0 #8d8f8c}
+dialog h2{margin:8px 2px 6px;font:400 10px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;color:#55574f}
+dialog .list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+dialog .list button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:8px;text-align:left;padding:8px;background:#f4f4f1;border-radius:9px;box-shadow:0 3px 0 #9a9c98;line-height:1.2;overflow-wrap:anywhere}
+dialog .list button:active{transform:translateY(2px);box-shadow:0 1px 0 #9a9c98}
+dialog .list i{display:flex;justify-content:space-between;align-items:center;width:100%;font:400 10px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-style:normal;color:#6d6f69}
+/* a folder: a tab on top and a knob in one of four colours */
+dialog .folders{row-gap:14px}dialog .folders button{font-size:12px;letter-spacing:-.01em;padding:8px 6px}
+dialog .folders button{position:relative;min-height:76px;border-radius:0 9px 9px 9px;margin-top:6px}
+dialog .folders button::before{content:"";position:absolute;left:0;bottom:100%;width:44%;height:6px;background:inherit;border-radius:6px 6px 0 0}
+dialog .folders i::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--k);box-shadow:inset 0 0 0 1px #0003,0 2px 0 #0003}
+dialog .folders button:nth-child(4n+1){--k:#1d6fe0}dialog .folders button:nth-child(4n+2){--k:#1fa35a}dialog .folders button:nth-child(4n+3){--k:#fff}dialog .folders button:nth-child(4n){--k:#ff5a14}
+dialog .sounds button{min-height:58px}
+dialog .list [aria-current=true]{background:#111;color:#fff}
+dialog .list [aria-pressed=true]{background:#ff5a14;color:#111;box-shadow:0 3px 0 #a83a0b}
+dialog .list [aria-current=true] i,dialog .list [aria-pressed=true] i{color:inherit}
+@media(min-width:700px){dialog{width:600px}dialog .list{grid-template-columns:repeat(5,minmax(0,1fr))}dialog .in{padding:0 18px 20px}}
 .m{color:#1b1814a0}.m[aria-pressed=true]{color:var(--paper);background:var(--ink)}
 .acts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;border-top:1px solid var(--hair);padding-top:6px}
 .support{grid-column:1/-1;border-top:1px solid var(--hair);padding-top:10px;display:grid;gap:8px;text-align:center;text-transform:none}.support p{color:var(--ink);max-width:42ch;margin:0 auto}.support a{display:inline-block;justify-self:center;padding:9px 16px;border:1px solid var(--ink);border-radius:999px;background:#ffdd00;color:#171717;text-decoration:none;font:500 11px/1.4 Inter,"Helvetica Neue",Arial,sans-serif;text-transform:none}.support a:focus-visible{outline:1.5px solid var(--blue);outline-offset:3px}
@@ -882,9 +896,10 @@ function kitUi(){$('kit').value=st.kit}
 /* Sound picker: first one folder per machine, then the sounds inside it. It stays open to try several. */
 const GROUPS=['recordings','synthesis'];let picking=0,folder=null;
 function pickUi(){
- const i=picking,head=(t,back)=>`<div class="head">${back?'<button data-back>\u2190 folders</button>':''}<b>${t}</b><button data-done>done</button></div>`;
- $('pick').innerHTML=folder===null?head(`track ${i+1} sound`)+GROUPS.map((g,n)=>`<h2>${g}</h2><div class="list">${Object.entries(KITS).filter(([,x])=>!!x.synth===!!n).map(([k,x])=>`<button data-kit="${k}" class="folder"${k===srcOf(i)?' aria-current="true"':''}>${x.name}</button>`).join('')}</div>`).join('')
-  :head(KITS[folder].name,true)+`<div class="list">${Object.entries(KITS[folder].sounds).map(([id,[,n]])=>`<button data-snd="${id}" aria-pressed="${folder===srcOf(i)&&id===soundOf(i)}">${n}</button>`).join('')}</div>`;
+ const i=picking,two=n=>String(n).padStart(2,'0'),kits=Object.entries(KITS).sort((a,b)=>!!a[1].synth-!!b[1].synth);
+ const head=(t,back)=>`<div class="head">${back?'<button data-back aria-label="Back to folders">\u2190</button>':''}<b>${t}</b><button data-done>done</button></div>`;
+ $('pick').innerHTML='<div class="in">'+(folder===null?head(`track ${i+1} \u00b7 ${nameOf(i)}`)+GROUPS.map((g,n)=>`<h2>${g}</h2><div class="list folders">${kits.map(([k,x],m)=>!!x.synth===!!n?`<button data-kit="${k}"${k===srcOf(i)?' aria-current="true"':''}><i>${two(m+1)}</i>${x.name}</button>`:'').join('')}</div>`).join('')
+  :head(KITS[folder].name,true)+`<div class="list sounds">${Object.entries(KITS[folder].sounds).map(([id,[,n]],m)=>`<button data-snd="${id}" aria-pressed="${folder===srcOf(i)&&id===soundOf(i)}"><i>${two(m+1)}</i>${n}</button>`).join('')}</div>`)+'</div>';
 }
 function openPick(i){picking=i;folder=null;pickUi();$('pick').showModal();$('pick').scrollTop=0}
 async function choose(id){
@@ -892,7 +907,8 @@ async function choose(id){
  const x=st.mix[i];x.snd=id;if(k===st.kit)delete x.from;else x.from=k;ui();if(folder===k){pickUi();$('pick').querySelector(`[data-snd="${id}"]`).focus()}preview(i);
 }
 $('pick').onclick=e=>{
- if(e.target===$('pick'))return $('pick').close(); // a click outside the box
+ // a click outside the box closes it
+ const r=$('pick').getBoundingClientRect();if(e.detail&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))return $('pick').close();
  const b=e.target.closest('button');if(!b)return;
  if('done' in b.dataset)$('pick').close();
  else if('back' in b.dataset){folder=null;pickUi()}
