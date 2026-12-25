@@ -14,6 +14,7 @@ A turntable that is a drum sequencer. Each sound lives on its own track of the d
 - 15 sound kits: TR-707, TR-808, LinnDrum, CR-78, TR-505, Mini Pops, DMX, Buchla, PO-32, FM Drums, Electroacoustic, Plaits Models (inspired by Mutable Instruments Plaits), Chiptune, Industrial and Hand Percussion
 - Scratch anywhere on the spinning disc while the rhythm keeps going behind it, and a vinyl slow-down on stop
 - Delay and reverb per track, with the delay locked to the BPM or free; with both on, the echoes pass through the reverb
+- Each track can take a sound from any kit, picked from a folder per kit
 - Stereo pan for each track
 - Probability and pitch for needle II, and its angle can be typed
 - Metronome with accented strong beats
