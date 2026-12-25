@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-title" content="Dream Machine">
 <meta charset="utf-8">
 <title>Dream Machine V</title>
-<meta name="description" content="A circular drum machine in the browser: 8 tracks on a spinning disc, polyrhythm, a second needle, scratch, delay, reverb and WAV recording.">
+<meta name="description" content="A circular drum machine in the browser: 8 tracks on a spinning disc, polyrhythm, up to three needles, scratch, delay, reverb and WAV recording.">
 <meta property="og:title" content="Dream Machine V">
 <meta property="og:description" content="A turntable that is a drum sequencer, in the browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230d0c16'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ff7a2c'/%3E%3C/svg%3E">
@@ -102,7 +102,7 @@ input::-webkit-slider-thumb{width:34px;height:var(--h);border-radius:0;backgroun
 <div class="pair"><label for="rtime">reverb time <b id="rtimev"></b><input id="rtime" type="range" min="0.2" max="8" step="0.1"></label><label for="rvol">reverb volume <b id="rvolv"></b><input id="rvol" type="range" min="0" max="100"></label></div></div></div>
 <p id="err" class="foot" hidden>Some sounds did not load. Reload the page.</p>
 <div id="tracks"></div>
-<details class="foot"><summary>help</summary><p>With the disc stopped, click or tap it to add or remove a point. Hold a point and drag up or down to change its strength: bigger plays louder. Drag from an empty step to paint several; on a touchscreen, hold for a moment first. The number on each track is how many steps it has per turn; different numbers make polyrhythms. Space starts and stops. While it spins, drag anywhere on the disc to brake, speed up or scratch: the rhythm keeps going behind it and comes back in place when you let go. With the disc stopped, only its rim scratches. With live record on (R), the numbered buttons or keys 1 to 8 write the point under needle 1. Drag needle 2 along the rim to any position. The colored dots choose which tracks each needle reads. On each track, d turns on delay, r reverb, m mutes and s solos it. The division locks the delay to the BPM; moving the delay time sets it back to free. Record wav captures everything you hear until you stop it. Copy link stores the rhythm, sounds and settings in the address. Sounds marked with * are recreated by synthesis.</p></details>
+<details class="foot"><summary>help</summary><p>With the disc stopped, click or tap it to add or remove a point. Hold a point and drag up or down to change its strength: bigger plays louder. Drag from an empty step to paint several; on a touchscreen, hold for a moment first. The number on each track is how many steps it has per turn; different numbers make polyrhythms. Space starts and stops. While it spins, drag anywhere on the disc to brake, speed up or scratch: the rhythm keeps going behind it and comes back in place when you let go. With the disc stopped, only its rim scratches. With live record on (R), the numbered buttons or keys 1 to 8 write the point under needle 1. Drag needle 2 along the rim to any position. Needle 3 moves by itself, jumping at random between the points of a 32-step grid; the jump every slider sets how often. The colored dots choose which tracks each needle reads. On each track, d turns on delay, r reverb, m mutes and s solos it. The division locks the delay to the BPM; moving the delay time sets it back to free. Record wav captures everything you hear until you stop it. Copy link stores the rhythm, sounds and settings in the address. Sounds marked with * are recreated by synthesis.</p></details>
 <div class="support"><h2 style="font:500 12px/1.4 Inter,'Helvetica Neue',Arial,sans-serif;margin:0">enjoying dream machine v?</h2><p>if you enjoy this project, consider supporting its development.</p><a href="https://buymeacoffee.com/cafecanela" target="_blank" rel="noopener noreferrer">support this project</a><p>thank you for keeping independent projects alive.</p></div>
 <div id="live" class="sr" aria-live="polite"></div>
 </section>
@@ -112,8 +112,11 @@ input::-webkit-slider-thumb{width:34px;height:var(--h);border-radius:0;backgroun
 /* ---------- Easy things to change ---------- */
 const STEP_CHOICES=[8,12,16,24,32], MIN_STEPS=2, MAX_STEPS=32, BEATS_PER_TURN=4, NEEDLE=-Math.PI/2; // needle 1 at 12 o'clock
 const SPIN=-1; // which way the disc turns: -1 counterclockwise, 1 clockwise
-/* Needles: at = distance from needle 1, in turns. Add lines here for more needles. */
-const NEEDLES=[{at:0,on:1,bar:'#ffd9a0',edge:'#0d0c16'},{at:.5,on:0,bar:'#cfe0f5',edge:'#0d0c16'}];
+/* Needles: at = distance from needle 1, in turns. Needle 3 (ROAM) jumps at random between the points of a 32-step grid. */
+const NEEDLES=[{at:0,on:1,bar:'#ffd9a0',edge:'#0d0c16'},{at:.5,on:0,bar:'#cfe0f5',edge:'#0d0c16'},{at:.25,on:0,speed:2,bar:'#bdeccb',edge:'#0d0c16'}];
+const ROAM=2, GRID=32;
+/* How often needle 3 jumps, slowest first: [label, turns] */
+const SPEEDS=[['4 bars',4],['2 bars',2],['1 bar',1],['1/2',.5],['1/4',.25],['1/8',.125],['1/16',.0625],['1/32',.03125]];
 const none=n=>Array(n).fill(0);
 
 /* ---------- Drum machines, in sounds/<folder>/ ----------
@@ -187,7 +190,59 @@ const SYNTHS={
   cb:['Blip',[{f:880,d:.12,w:'sq',fm:1.5,i:.8,di:.05}]],
   zp:['Zap',[{f:5200,to:110,g:.03,d:.2,w:'tri'}]],
   fx:['Wobble',[{f:160,fm:.09,i:5,di:1,d:.45,fold:2}]],
-  cr:['Cymbal',[{n:'hp',f:5200,d:.9},{f:3900,fm:1.47,i:5,di:.6,d:.6,a:.3}]]}}
+  cr:['Cymbal',[{n:'hp',f:5200,d:.9},{f:3900,fm:1.47,i:5,di:.6,d:.6,a:.3}]]}},
+ 'fm':{name:'FM Drums',alt:{lc:'lt',mc:'mt',hc:'ht',tb:'ma'},sounds:{
+  bd:['FM Kick',[{f:160,to:48,g:.025,d:.42,fm:1,i:3.5,di:.025}]],
+  bd2:['FM Kick Dirty',[{f:200,to:52,g:.03,d:.5,fm:.5,i:8,di:.07}]],
+  sd:['FM Snare',[{f:290,to:185,g:.015,d:.17,fm:2.37,i:9,di:.11},{n:'hp',f:2800,d:.14,a:.45}]],
+  sd2:['FM Snare Metal',[{f:240,fm:3.91,i:11,di:.18,d:.24},{f:180,d:.09,a:.6}]],
+  lt:['FM Low Tom',[{f:150,to:92,g:.06,d:.5,fm:1.5,i:2.2,di:.08}]],
+  mt:['FM Mid Tom',[{f:220,to:138,g:.05,d:.42,fm:1.5,i:2.2,di:.07}]],
+  ht:['FM Hi Tom',[{f:330,to:210,g:.04,d:.34,fm:1.5,i:2.2,di:.06}]],
+  rs:['FM Rim',[{f:1720,fm:1.41,i:4,di:.008,d:.035}]],
+  cl:['FM Block',[{f:920,fm:2.6,i:2,di:.02,d:.09}]],
+  cb:['FM Cowbell',[{f:560,fm:1.48,i:2.4,di:.3,d:.32},{f:845,d:.2,a:.4}]],
+  cp:['FM Clap',[{f:1100,fm:7.13,i:14,di:2,d:.19,b:[0,.012,.024,.036]},{n:'bp',f:1400,q:1.2,d:.16,a:.6,b:[0,.012,.024,.036]}]],
+  ma:['FM Shaker',[{f:6300,fm:1.37,i:20,di:1,d:.08,at:.012}]],
+  ch:['FM Closed Hat',[{f:4100,fm:1.417,i:13,di:.5,d:.06},{n:'hp',f:8000,d:.03,a:.3}]],
+  oh:['FM Open Hat',[{f:4100,fm:1.417,i:13,di:1,d:.5},{n:'hp',f:8000,d:.3,a:.25}]],
+  cr:['FM Crash',[{f:1130,fm:2.756,i:12,di:1.2,d:1.8},{f:1790,fm:1.618,i:9,di:.9,d:1.3,a:.7},{n:'hp',f:5000,d:.9,a:.35}]],
+  rd:['FM Ride',[{f:2350,fm:1.483,i:5,di:.9,d:1.3},{f:5300,d:.05,a:.5}]]}},
+ 'electroacoustic':{name:'Electroacoustic',alt:{bd2:'bd',sd2:'sd',sd3:'sd',mc:'mt',lc:'lt',hc:'ht',cl:'rs',tb:'ma',rd:'cr',cb2:'cb'},sounds:{
+  bd:['Deep Impact',[{f:92,to:36,g:.06,d:.9},{md:[1,1.52,2.31],damp:2,f:58,d:.7,a:.5},{n:'lp',f:600,d:.09,a:.8}]],
+  sd:['Grain Snap',[{gr:70,gl:.006,f:1900,spread:1.6,d:.2},{n:'bp',f:2400,q:.8,d:.07,a:.5}]],
+  cp:['Grain Burst',[{gr:45,gl:.011,f:900,spread:2.2,d:.3}]],
+  ch:['Sand Tick',[{pt:900,f:7600,q:6,spread:.5,d:.07}]],
+  oh:['Sand Spray',[{pt:1400,f:6200,q:9,spread:1,d:.6,at:.02}]],
+  lt:['Metal Sheet',[{md:[1,1.593,2.136,2.653,3.156,4.06,5.4],damp:.5,f:118,d:1.6},{n:'bp',f:700,q:1,d:.04,a:.4}]],
+  mt:['Scraped Wire',[{ks:96,fbk:.996,stiff:.62,d:1.1},{n:'bp',f:2600,q:5,to:800,g:.12,d:.25,a:.35}]],
+  ht:['Water Drop',[{f:1900,to:520,g:.018,d:.05,a:.5},{f:620,to:2100,g:.11,d:.22,at:.02}]],
+  rs:['Stone Hit',[{md:[1,2.76,5.4,8.93],damp:1,f:640,d:.11},{n:'hp',f:5000,d:.006,a:.5}]],
+  cb:['Glass',[{md:[1,2.32,4.25,6.63,9.38],damp:.6,f:690,d:1.5},{f:693,d:1.2,a:.3}]],
+  cr:['Reverse Swell',[{n:'bp',f:5200,q:1.4,d:1.1,rev:1},{md:[1,1.47,2.09,2.56,3.6],damp:0,f:410,d:1.1,rev:1,a:.5}]],
+  ma:['Paper',[{pt:2600,f:3200,q:1.5,spread:2,d:.14,at:.01}]],
+  ti:['Spring',[{ks:210,fbk:.99,stiff:.88,d:.8},{f:210,fm:.07,i:8,di:.5,d:.4,a:.3}]],
+  fx:['Ring Voice',[{f:310,to:120,g:.25,d:.7,w:'tri',rm:437}]],
+  fx2:['Feedback',[{f:70,to:640,g:.5,d:.9,fb:2.4}]],
+  dr:['Grain Cloud',[{gr:160,gl:.07,f:330,spread:1.3,d:2}]]}},
+ 'plaits':{name:'Plaits Models',alt:{lc:'lt',mc:'mt',hc:'ht',tb:'ma',cr:'oh',rd:'cr',bd2:'bd',sd2:'sd',sd3:'sd',cl:'rs'},sounds:{
+  bd:['Analog Bass Drum',[{f:135,to:50,g:.022,d:.55,fb:.35},{n:'lp',f:2600,d:.008,a:.35}]],
+  bd2:['Synthetic Bass Drum',[{f:260,to:46,g:.03,d:.45,fm:1,i:1.2,di:.02,fold:1.4},{n:'hp',f:3000,d:.006,a:.3}]],
+  sd:['Analog Snare',[{md:[1,1.83],damp:1,f:185,d:.16},{n:'hp',f:1700,d:.2,a:.6}]],
+  sd2:['Synthetic Snare',[{f:330,to:190,g:.03,d:.13,fm:1.47,i:2,di:.05},{n:'bp',f:4200,q:.6,d:.22,a:.9}]],
+  ch:['Analog Closed Hat',[{fs:[2450,3630,4350,5250,6370,7940],d:.055,hp:6500},{n:'hp',f:9000,d:.04,a:.4}]],
+  oh:['Analog Open Hat',[{fs:[2450,3630,4350,5250,6370,7940],d:.55,hp:6500},{n:'hp',f:9000,d:.3,a:.4}]],
+  cp:['Filtered Noise',[{n:'bp',f:1250,q:2.2,d:.2,b:[0,.01,.022]}]],
+  lt:['Modal Resonator Low',[{md:[1,2.0,3.01,4.17,5.43],damp:.8,f:98,d:.9},{n:'lp',f:1500,d:.01,a:.5}]],
+  mt:['Inharmonic String',[{ks:147,fbk:.995,stiff:.45,d:.9}]],
+  ht:['Two-Op FM',[{f:310,to:220,g:.04,d:.3,fm:2,i:3,di:.07}]],
+  rs:['Wavefolder',[{f:430,d:.08,w:'tri',fold:5}]],
+  cb:['Modal Bell',[{md:[1,2.76,5.4,8.93],damp:.35,f:523,d:1.4}]],
+  ma:['Particle Noise',[{pt:1800,f:5000,q:12,spread:1.2,d:.16}]],
+  fx:['Granular Cloud',[{gr:90,gl:.025,f:520,spread:1,d:.7}]],
+  fx2:['Speech Vowel',[{vw:[730,1090,2440],f:120,to:96,g:.1,d:.3,at:.015}]],
+  dr:['Swarm',[{sw:9,f:110,det:.035,d:1.6,at:.08}]],
+  zp:['Chip Zap',[{f:2400,to:90,g:.04,d:.22,w:'sq'}]]}}
 };
 for(const[k,x]of Object.entries(SYNTHS))KITS[k]={...x,synth:!x.samples,sounds:{...x.samples,...Object.fromEntries(Object.entries(x.sounds).map(([id,[n,layers]])=>[id,[layers,n]]))}};
 //SYNTH
@@ -198,15 +253,33 @@ function render(layers,sr,{bits,rate}={}){
  const filter=()=>{let a=0,b=0;return(x,f,q)=>{const g=Math.tan(Math.PI*Math.min(f,sr*.45)/sr),k=1/q,h=(x-(k+g)*a-b)/(1+g*(k+g)),v=g*h+a,l=g*v+b;a=g*h+v;b=g*v+l;return[l,v*k,h]}};
  const shape={sin:p=>Math.sin(W*p),tri:p=>1-4*Math.abs((p+.25)%1-.5),sq:p=>p%1<.5?.7:-.7};
  for(const l of layers){
-  const f1=filter(),f2=filter(),wave=shape[l.w||'sin'],ps=(l.fs||[]).map(()=>0);let p=0,m=0,low=0;
+  const f1=filter(),f2=filter(),f3=filter(),wave=shape[l.w||'sin'],ps=Array.from({length:l.fs?.length||l.sw||0},()=>0);let p=0,m=0,low=0,last=0;
+  // grains: short windowed sines scattered in time and pitch
+  let cloud;if(l.gr){cloud=new Float32Array(len);const n=Math.round(sr*l.gl);for(let j=0;j<l.gr;j++){const u=(rnd()+1)/2,at=j?Math.floor(u*u*Math.min(len-n,sr*l.d*.8)):0,q=l.f*2**(rnd()*l.spread),a=.4+.6*Math.abs(rnd());for(let k=0;k<n&&at+k<len;k++)cloud[at+k]+=a*Math.sin(W*q*k/sr)*Math.sin(Math.PI*k/n)**2}}
+  // plucked or scraped string: a noise-filled delay line, stiffened by an all-pass filter
+  let line,pos=0,x1=0,y1=0;if(l.ks){line=Float32Array.from({length:Math.max(2,Math.round(sr/l.ks))},rnd)}
+  let part=l.f;
   for(let i=0;i<len;i++){
    const t=i/sr;let u=t,env=1;
    if(l.b){let j=0;while(l.b[j+1]<=t)j++;u=t-l.b[j];env=l.fade?Math.exp(-t/l.fade):1;if(j<l.b.length-1&&!l.fade)env*=Math.exp(-u/.005)}
    env*=Math.exp(-6.9*u/l.d)*Math.min(1,t/(l.at||.0004));
    const f=l.to?l.to+(l.f-l.to)*Math.exp(-t/l.g):l.f;let x;
    if(l.n)x=f1(rnd(),f,l.q||.7)[{lp:0,bp:1,hp:2}[l.n]];
+   else if(l.gr)x=cloud[i]*.5;
+   else if(l.ks){const k=(pos+1)%line.length,v=(line[pos]+line[k])*.5*l.fbk,a=l.stiff||0,y=a*v+x1-a*y1;x=line[pos];x1=v;y1=y;line[pos]=y;pos=k}
+   // particles: random clicks ringing a resonant filter that changes pitch at each one
+   else if(l.pt){let c=0;if(i===0||(rnd()+1)/2<l.pt/sr){part=l.f*2**(rnd()*(l.spread||0));c=rnd()<0?-1:1}x=f1(c,part,l.q)[1]*3}
+   // modes: partials of a struck body, the higher ones dying sooner
+   else if(l.md){p+=f/sr;x=0;l.md.forEach((r,j)=>{if(f*r<sr*.45)x+=Math.sin(W*p*r)*Math.exp(-6.9*t*(r**(l.damp??1)-1)/l.d)/Math.sqrt(j+1)});x*=.6}
+   // swarm of detuned saws
+   else if(l.sw){x=0;ps.forEach((_,j)=>{ps[j]+=f*(1+l.det*(j/(l.sw-1)*2-1))/sr;x+=ps[j]%1*2-1});x/=Math.sqrt(l.sw)*1.5}
+   // voice: a pulse through three formant filters
+   else if(l.vw){p+=f/sr;const b=p%1<.12?1:-.14;x=f1(b,l.vw[0],9)[1]+f2(b,l.vw[1],11)[1]*.6+f3(b,l.vw[2],13)[1]*.3}
    else if(l.fs){x=0;l.fs.forEach((q,j)=>{ps[j]+=q/sr;x+=ps[j]%1<.5?1:-1});x/=l.fs.length;if(l.hp)x=f1(x,l.hp,.7)[2];if(l.bp)x=f1(x,l.bp,1.5)[1]}
-   else{m+=f*(l.fm||0)/sr;const mod=l.fm?l.i*Math.exp(-t/l.di)*Math.sin(W*m)/W:0;p+=f/sr;x=wave(p+mod+8)}
+   else{m+=f*(l.fm||0)/sr;const mod=l.fm?l.i*Math.exp(-t/l.di)*Math.sin(W*m)/W:0;p+=f/sr;x=wave(p+mod+8+(l.fb?l.fb*last/W:0));last=x}
+   if(l.rm)x*=Math.sin(W*l.rm*t);
+   // reversed envelope: swells up and stops
+   if(l.rev)env=t<l.d?Math.exp(-5*(l.d-t)/l.d)*Math.min(1,(l.d-t)/.008):0;
    if(l.fold)x=Math.sin(x*l.fold*(.35+env*1.3));
    if(l.gate){const g=1-Math.exp(-W*(40+l.gate*env*env)/sr);low+=g*(x-low);x=low*Math.sqrt(env)}else x*=env;
    out[i]+=x*(l.a??1);
@@ -236,7 +309,7 @@ const KEY='drum-machine-circular-2', OLD='drum-machine-circular';
 /* Effects. div: delay division in beats (free uses ms); rev: reverb length in seconds */
 const DIVS={free:0,'1/4':1,'1/8.':.75,'1/8':.5,'1/8t':1/3,'1/16':.25}, FEEDBACK=.42, DELAY_SEND=.55, REVERB_SEND=2;
 const dry=()=>({div:'1/8.',ms:400,rev:1.8,dv:50,rv:50});
-const fresh=({at,on})=>({at,on,vol:100,reads:Array(8).fill(1)});
+const fresh=({at,on,speed})=>({at,on,vol:100,reads:Array(8).fill(1),...(speed!==undefined&&{speed})});
 const blank=()=>({steps:16,t:TRACKS.map(()=>none(16))});
 let st={kit:'tr-707',fx:dry(),bpm:108,swing:0,disc:blank(),needles:NEEDLES.map(fresh),mix:TRACKS.map(T=>({v:T.vol,m:0,s:0,snd:T.sound}))};
 const valid=s=>s&&s.bpm>=40&&s.bpm<=220&&s.swing>=0&&s.swing<=60&&s.disc&&STEP_CHOICES.includes(s.disc.steps)&&s.disc.t?.length===8&&s.disc.t.every(x=>x.length>=MIN_STEPS&&x.length<=MAX_STEPS)&&s.mix?.length===8&&s.mix.every(x=>typeof x.snd==='string')&&Object.hasOwn(KITS,s.kit)&&Array.isArray(s.needles)&&s.needles.every(n=>n.at>=0&&n.at<1);
@@ -248,6 +321,7 @@ function restore(s){
  if(!valid(s))return false;
  s.needles=NEEDLES.map((N,j)=>({...fresh(N),...s.needles[j]}));
  s.disc.t=s.disc.t.map(x=>x.map(v=>v?level(+v||1):0));for(const x of[...s.mix.map(x=>[x,'v']),...s.needles.map(x=>[x,'vol'])])x[0][x[1]]=Math.max(0,Math.min(100,x[0][x[1]]));
+ {const N=s.needles[ROAM];N.speed=Math.max(0,Math.min(SPEEDS.length-1,Math.round(+N.speed||0)))}
  s.fx={...dry(),...s.fx};if(s.fx.div==='livre')s.fx.div='free';if(!(s.fx.div in DIVS)||!(s.fx.ms>=40&&s.fx.ms<=1500)||!(s.fx.rev>=.2&&s.fx.rev<=8)||!(s.fx.dv>=0&&s.fx.dv<=100)||!(s.fx.rv>=0&&s.fx.rv<=100))s.fx=dry();st=s;return true;
 }
 for(const k of[KEY,OLD])try{if(restore(JSON.parse(localStorage.getItem(k))))break}catch{}
@@ -318,8 +392,16 @@ function hit(i,t,vol,force=1){
  if(vol!==undefined){voices.add(src);src.onended=()=>voices.delete(src)}
  if(/^oh/.test(id))openHat=v;
  }
+/* Where needle 3 is during each jump. It depends only on the seed (new at every play) and the jump number,
+   so the sound scheduled ahead and the needle on screen always agree. */
+let seed=1,scanned=0;
+const dice=n=>{let h=Math.imul((n|0)^seed,0x9e3779b1);h=Math.imul(h^h>>>15,0x85ebca6b);return(h^h>>>13)>>>0};
+const roamAt=n=>{let k=dice(n)%GRID;if(k===dice(n-1)%GRID)k=(k+1+(dice(n)>>>8)%(GRID-1))%GRID;return k/GRID};
+const jumpSize=()=>SPEEDS[st.needles[ROAM].speed][1];
+// the screen follows what is being heard; while the disc is held or braking, the needle stays where it was
+function roam(){if(playing&&!hand){const at=roamAt(Math.floor(livePos()/jumpSize()+1e-9));if(at!==st.needles[ROAM].at){st.needles[ROAM].at=at;needleUi()}}}
 // nextN[j][i]: next step of track i to reach needle j (can be negative before the first turn)
-function findNext(p){nextN=st.needles.map(({at})=>{return disc().t.map((x,i)=>{let n=Math.floor((p-at)*x.length)-2;while(stepPos(n,i)+at<p-1e-7)n++;return n})});skip.clear()}
+function findNext(p){scanned=p;nextN=st.needles.map(({at})=>{return disc().t.map((x,i)=>{let n=Math.floor((p-at)*x.length)-2;while(stepPos(n,i)+at<p-1e-7)n++;return n})});skip.clear()}
 const wrap=(n,i)=>{const s=disc().t[i].length;return(n%s+s)%s};
 function resync(){if(playing)findNext(posAt(Math.max(doneT,ctx.currentTime))+1e-6)}
 function rebase(change){if(playing){const t=ctx.currentTime;basePos=posAt(t);baseT=Math.max(t,baseT)}change()}
@@ -327,10 +409,20 @@ function tick(){
  if(!playing)return;
  const now=ctx.currentTime,end=now+(document.hidden?1.6:.12);
  const due=[];
- st.needles.forEach((N,j)=>disc().t.forEach((x,i)=>{for(;;){
+ st.needles.forEach((N,j)=>j!==ROAM&&disc().t.forEach((x,i)=>{for(;;){
   const n=nextN[j][i],t=baseT+(stepPos(n,i)+N.at-basePos)/rate();if(t>=end)break;nextN[j][i]++;
   const v=x[wrap(n,i)];if(v&&N.on&&N.vol&&N.reads[i]&&t>now-.02&&!skip.delete(j+':'+i+':'+n))due.push([Math.max(t,now),i,j,N.vol*v]);
  }}));
+ // needle 3 is scanned one jump at a time, because its position changes
+ {const N=st.needles[ROAM],L=jumpSize(),stop=basePos+(end-baseT)*rate();
+  while(scanned<stop-1e-9){
+   const jump=Math.floor(scanned/L+1e-9),a=scanned,b=Math.min(stop,(jump+1)*L),at=roamAt(jump);scanned=b;
+   if(N.on&&N.vol)disc().t.forEach((x,i)=>{if(!N.reads[i])return;for(let n=Math.floor((a-at)*x.length)-2;;n++){
+    const q=stepPos(n,i)+at;if(q>=b-1e-9)break;if(q<a-1e-9)continue;
+    const t=baseT+(q-basePos)/rate(),v=x[wrap(n,i)];if(v&&t>now-.02&&!skip.delete(ROAM+':'+i+':'+n))due.push([Math.max(t,now),i,ROAM,N.vol*v]);
+   }});
+  }
+ }
  due.sort((a,b)=>a[0]-b[0]);
  for(const h of due){
   // two needles on the same sound at the same time play once, at the louder volume
@@ -412,7 +504,7 @@ async function toggle(){
   playing=false;basePos=0;hits=[];glide=null;brake={p:seen,rate:rate(),t0:performance.now()};
  }else{
   if(hand)release();press=lift=null;brush=-1;landed.clear();clearTimeout(holding);await audio();if(playing)return;
-  tapeNode?.({mode:0});brake=glide=null;gate(1);basePos=0;baseT=ctx.currentTime+.06;doneT=0;playing=true;findNext(0);tick();
+  tapeNode?.({mode:0});brake=glide=null;gate(1);basePos=0;seed=Math.random()*2**31|0;baseT=ctx.currentTime+.06;doneT=0;playing=true;findNext(0);tick();
  }
  transport();
 }
@@ -482,12 +574,15 @@ const DIGITS='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 // walks the state field by field; io(value,bits) writes the value or returns the one read
 function carry(s,io){
  const num=(o,k,b,m=1)=>{o[k]=Math.round(io(Math.round((+o[k]||0)*m),b))/m},one=(o,k,list,b)=>{o[k]=list[io(Math.max(0,list.indexOf(o[k])),b)]};
- if(io(1,4)!==1)throw 'version';
+ const R3=s.needles[ROAM],plain=JSON.stringify(fresh(NEEDLES[ROAM])),ver=io(JSON.stringify({...R3,at:NEEDLES[ROAM].at})===plain?1:2,4);
+ if(ver!==1&&ver!==2)throw 'version';
  one(s,'kit',Object.keys(KITS),5);num(s,'bpm',8);num(s,'swing',6);one(s.disc,'steps',STEP_CHOICES,3);
  one(s.fx,'div',Object.keys(DIVS),3);num(s.fx,'ms',11);num(s.fx,'rev',7,10);num(s.fx,'dv',7);num(s.fx,'rv',7);
  s.needles.slice(0,2).forEach(N=>{num(N,'at',11,1440);num(N,'on',1);num(N,'vol',7);N.reads.forEach((_,i)=>num(N.reads,i,1))});
  s.mix.forEach((x,i)=>{num(x,'v',7);for(const k of['m','s','d','r'])num(x,k,1);one(x,'snd',ROLES,6);
   const t=s.disc.t[i],n=io(t.length-MIN_STEPS,5)+MIN_STEPS,varied=io(+t.some(v=>v&&v!==1),1);s.disc.t[i]=Array.from({length:n},(_,k)=>!io(t[k]?1:0,1)?0:varied&&io(+(t[k]!==1),1)?io(Math.round((t[k]||1)*10),4)/10:1)});
+ if(ver===1)s.needles[ROAM]=fresh(NEEDLES[ROAM]);
+ else{num(R3,'on',1);num(R3,'vol',7);R3.reads.forEach((_,i)=>num(R3.reads,i,1));num(R3,'speed',3)}
  return s;
 }
 function encode(){
@@ -515,9 +610,9 @@ async function share(){
 async function pad(i){
  await audio();const t=ctx.currentTime;
  if(recording&&playing){
-  const j=Math.max(0,st.needles.findIndex(N=>N.on)),p=livePos()-st.needles[j].at,d=disc(),n=Math.floor(p*d.t[i].length)-1;let best=n;
+  const j=Math.max(0,st.needles.findIndex(N=>N.on));roam();const p=livePos()-st.needles[j].at,d=disc(),n=Math.floor(p*d.t[i].length)-1;let best=n;
   for(let q=n;q<n+4;q++)if(Math.abs(stepPos(q,i)-p)<Math.abs(stepPos(best,i)-p))best=q;
-  const k=wrap(best,i);if(best>=nextN[j][i])skip.add(j+':'+i+':'+best);
+  const k=wrap(best,i);if(j===ROAM?stepPos(best,i)+st.needles[j].at>=scanned-1e-9:best>=nextN[j][i])skip.add(j+':'+i+':'+best);
   if(!d.t[i][k]){remember();d.t[i][k]=1;save();buttons()}
  }
  hit(i,t);hits.push([t,i,-1]);
@@ -545,12 +640,12 @@ function stamp(d,top,low,mid){
   spray(a,b,soft(mid,1.05,y/d),o,i);o[i+3]=255*Math.min(1,(1.02-q)*k)});
 }
 const NIGHT=rgb('#0d0c16');
-let sun,moon,seal;
+let sun,moon,leaf,seal;
 function size(){
  const dpr=Math.min(devicePixelRatio||1,2);S=cv.clientWidth;if(!S)return;
  cv.width=cv.height=Math.round(S*dpr);g.setTransform(dpr,0,0,dpr,0,0);C=S/2;R=S*.455;band=R*(EDGE-HOLE)/8;
  plateArt(Math.min(1200,Math.round(S*dpr)));
- sun=stamp(R*.2*dpr,'#ff7a2c','#e0341c',.35);moon=stamp(R*.13*dpr,'#e9eef2','#a9c6e6',.35);seal=stamp(R*.35*dpr,'#ff9a35','#8f1220',.2);
+ sun=stamp(R*.2*dpr,'#ff7a2c','#e0341c',.35);moon=stamp(R*.13*dpr,'#e9eef2','#a9c6e6',.35);leaf=stamp(R*.13*dpr,'#c9f5d3','#3f9d6a',.35);seal=stamp(R*.35*dpr,'#ff9a35','#8f1220',.2);
 }
 // the disc: black, with a thin grainy ring per track that brightens and fades around the turn, and the glow of the sun in the center
 function plateArt(px){
@@ -591,6 +686,7 @@ function cellAt(x,y,p){
 const shown=()=>{const p=viewPos();if(!calm.matches||!playing)return p;const n=disc().steps;return Math.floor(p*n)/n};
 function draw(){
  requestAnimationFrame(draw);if(!S)return;
+ roam();
  const p=shown(),d=disc(),now=heardT();
  while(hits.length&&hits[0][0]<=now){const[t,i,j]=hits.shift();if(hand&&j>=0)continue;flash[i]=t;if(j>=0)tips[j][i]=t}
  hits.sort((a,b)=>a[0]-b[0]);
@@ -618,7 +714,7 @@ function draw(){
  for(let j=st.needles.length;j--;)if(!j||st.needles[j].on)arm(now,j);
 }
 function arm(now,j){
- // needle 1 is the sun, fixed at 12 o'clock; needle 2 is the moon, with a knob on the rim to drag
+ // needle 1 is the sun, fixed at 12 o'clock; needle 2 is the moon, with a knob on the rim to drag; needle 3 is green and moves by itself
  const N=st.needles[j],{bar,edge}=NEEDLES[j],a=R*(HOLE+.02),b=R*(j?KNOB:.998),h=R*(j?.058:.095),w=Math.max(2,R*.011);
  g.save();g.globalAlpha=N.on?1:.35;g.translate(C,C);g.rotate(NEEDLE+SPIN*N.at*TAU);
  g.fillStyle=edge;g.beginPath();g.moveTo(a-3,0);g.lineTo(b,-w-1.3);g.lineTo(b,w+1.3);g.fill();
@@ -626,7 +722,7 @@ function arm(now,j){
  TRACKS.forEach((T,i)=>{if(!N.reads[i])return;const f=hand?0:Math.max(0,Math.min(1,1-(now-tips[j][i])/.2)),r=rad(i);
   g.fillStyle=edge;g.beginPath();g.arc(r,0,band*(.07+.3*f)+1.2,0,TAU);g.fill();
   g.fillStyle=bar;g.beginPath();g.arc(r,0,band*(.07+.3*f),0,TAU);g.fill()});
- g.translate(b,0);g.rotate(-NEEDLE-SPIN*N.at*TAU);g.drawImage(j?moon:sun,-h,-h,h*2,h*2);
+ g.translate(b,0);g.rotate(-NEEDLE-SPIN*N.at*TAU);g.drawImage([sun,moon,leaf][j],-h,-h,h*2,h*2);
  g.fillStyle=j?'#14131f':'#fff3d8';g.font=`500 ${Math.max(9,R*.042)}px Inter,Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(j+1,0,R*.003);
  g.restore();
 }
@@ -651,7 +747,7 @@ function weigh(y){
 function drop(){const l=lift;lift=null;if(l.moved)preview(l.i,disc().t[l.i][l.k]||1);return l}
 // drag the needle by its knob on the rim
 let drag=0,dragId=-1,handId=-1;
-const knobAt=([x,y],reach)=>st.needles.findIndex((N,j)=>{const a=NEEDLE+SPIN*N.at*TAU;return j&&N.on&&Math.hypot(x-C-Math.cos(a)*R*KNOB,y-C-Math.sin(a)*R*KNOB)<Math.max(reach,R*.06)});
+const knobAt=([x,y],reach)=>st.needles.findIndex((N,j)=>{const a=NEEDLE+SPIN*N.at*TAU;return j===1&&N.on&&Math.hypot(x-C-Math.cos(a)*R*KNOB,y-C-Math.sin(a)*R*KNOB)<Math.max(reach,R*.06)});
 // free position, in degrees, without snapping to steps
 const moveNeedle=(j,deg)=>{const v=(Math.round(deg*4)/4%360)/360;if(v===st.needles[j].at)return;st.needles[j].at=v;resync();needleUi();save()};
 // while the disc spins, all of it is for scratching; points are only edited when it is stopped, and then just the rim scratches
@@ -708,7 +804,7 @@ cv.addEventListener('keydown',e=>{
 
 /* ---------- Panel ---------- */
 const readRow=j=>`<div class="line" style="border:0;padding:0" role="group" aria-label="Tracks that needle ${j+1} reads"><span>${j+1} reads</span><div class="set reads">${TRACKS.map((T,i)=>`<button id="read${j}-${i}" style="--c:${T.color}"></button>`).join('')}</div></div>`;
-$('needles').innerHTML=`<div class="line"><span>needle</span><div class="set">${NEEDLES.map((N,j)=>`<button id="needle${j}" aria-label="Needle ${j+1}">${j+1}</button>`).join('')}</div></div>`+NEEDLES.map((N,j)=>j?`${readRow(j)}<div class="pair"><label for="at${j}">position <b id="atv${j}"></b><input id="at${j}" type="range" min="0" max="359.75" step="0.25"></label><label for="nvol${j}">volume <b id="nvolv${j}"></b><input id="nvol${j}" aria-label="Needle ${j+1} volume" type="range" min="0" max="100"></label></div>`:readRow(j)).join('');
+$('needles').innerHTML=`<div class="line"><span>needle</span><div class="set">${NEEDLES.map((N,j)=>`<button id="needle${j}" aria-label="Needle ${j+1}">${j+1}</button>`).join('')}</div></div>`+NEEDLES.map((N,j)=>j?`${readRow(j)}<div class="pair">${j===ROAM?`<label for="speed">jump every <b id="speedv"></b><input id="speed" aria-label="How often needle ${j+1} jumps" type="range" min="0" max="${SPEEDS.length-1}"></label>`:`<label for="at${j}">position <b id="atv${j}"></b><input id="at${j}" type="range" min="0" max="359.75" step="0.25"></label>`}<label for="nvol${j}">volume <b id="nvolv${j}"></b><input id="nvol${j}" aria-label="Needle ${j+1} volume" type="range" min="0" max="100"></label></div>`:readRow(j)).join('');
 $('steps').innerHTML=STEP_CHOICES.map(n=>`<button id="steps${n}">${n}</button>`).join('');
 $('kit').innerHTML=['recordings','synthesis'].map((g,i)=>`<optgroup label="${g}">${Object.entries(KITS).filter(([,x])=>!!x.synth===!!i).map(([k,x])=>`<option value="${k}">${x.name}</option>`).join('')}</optgroup>`).join('');
 const lengths=Array.from({length:MAX_STEPS-MIN_STEPS+1},(_,k)=>`<option>${k+MIN_STEPS}</option>`).join('');
@@ -720,7 +816,9 @@ function buttons(){$('undo').disabled=!past.length;$('redo').disabled=!future.le
 function needleUi(){
  st.needles.forEach((N,j)=>{press2('needle'+j,N.on);
   N.reads.forEach((v,i)=>{const b=$(`read${j}-${i}`);press2(b.id,v);b.disabled=!N.on;b.title=b.ariaLabel=`Track ${i+1}: ${nameOf(i)}`});if(!j)return;
-  const deg=Math.round(N.at*1440)/4;$('at'+j).value=deg;$('at'+j).disabled=$('nvol'+j).disabled=!N.on;$('nvol'+j).value=N.vol;$('nvolv'+j).textContent=N.vol+'%';$('atv'+j).textContent=deg.toLocaleString('en-US')+'°'})}
+  $('nvol'+j).disabled=!N.on;$('nvol'+j).value=N.vol;$('nvolv'+j).textContent=N.vol+'%';
+  if(j===ROAM){$('speed').value=N.speed;$('speed').disabled=!N.on;$('speedv').textContent=SPEEDS[N.speed][0];return}
+  const deg=Math.round(N.at*1440)/4;$('at'+j).value=deg;$('at'+j).disabled=!N.on;$('atv'+j).textContent=deg.toLocaleString('en-US')+'°'})}
 let optionsOf='';
 function kitUi(){
  $('kit').value=st.kit;if(optionsOf===st.kit)return;optionsOf=st.kit;
@@ -762,7 +860,7 @@ let taps=[];$('tap').onclick=()=>{const t=performance.now();if(t-taps.at(-1)>200
 $('share').onclick=share;
 $('wav').onclick=()=>take?stopTake():pending?saveTake():startTake().catch(()=>{take=null;takeUi();note('Could not record in this browser.')});
 $('toss').onclick=()=>{pending=null;note('');takeUi()};
-st.needles.forEach((_,j)=>{$('needle'+j).onclick=()=>{st.needles[j].on^=1;ui()};TRACKS.forEach((_,i)=>$(`read${j}-${i}`).onclick=()=>{st.needles[j].reads[i]^=1;ui()});if(!j)return;$('at'+j).oninput=e=>moveNeedle(j,+e.target.value);$('nvol'+j).oninput=e=>{st.needles[j].vol=+e.target.value;needleUi();save()}});
+st.needles.forEach((_,j)=>{$('needle'+j).onclick=()=>{st.needles[j].on^=1;ui()};TRACKS.forEach((_,i)=>$(`read${j}-${i}`).onclick=()=>{st.needles[j].reads[i]^=1;ui()});if(!j)return;if(j===ROAM)$('speed').oninput=e=>{st.needles[j].speed=+e.target.value;resync();needleUi();save()};else $('at'+j).oninput=e=>moveNeedle(j,+e.target.value);$('nvol'+j).oninput=e=>{st.needles[j].vol=+e.target.value;needleUi();save()}});
 STEP_CHOICES.forEach(n=>$('steps'+n).onclick=()=>resize(n));
 TRACKS.forEach((T,i)=>{
  // pads play on contact, several at once; Safari only lets sound start at the end of the first touch, so that one waits for the click
