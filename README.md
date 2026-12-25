@@ -10,10 +10,11 @@ A turntable that is a drum sequencer. Each sound lives on its own track of the d
 
 - 8 tracks, each with 2 to 32 steps per turn (polyrhythm)
 - Strength per point: bigger points play louder
-- A second needle, with free position, its own volume and a choice of tracks to read
-- 9 sound kits: TR-707, TR-808, LinnDrum, CR-78, TR-505, Mini Pops, DMX, Buchla and PO-32
+- A second needle (II), with free position, its own volume and a choice of tracks to read
+- 15 sound kits: TR-707, TR-808, LinnDrum, CR-78, TR-505, Mini Pops, DMX, Buchla, PO-32, FM Drums, Electroacoustic, Plaits Models (inspired by Mutable Instruments Plaits), Chiptune, Industrial and Hand Percussion
 - Scratch anywhere on the spinning disc while the rhythm keeps going behind it, and a vinyl slow-down on stop
-- Delay and reverb per track, with the delay locked to the BPM or free
+- Delay and reverb per track, with the delay locked to the BPM or free; the echoes also pass through the reverb
+- Stereo pan for each track
 - Mouse, keyboard and touch, including two hands at once on an iPad
 - Live recording onto the disc, WAV recording and rhythms shared by link
 
@@ -28,7 +29,9 @@ A turntable that is a drum sequencer. Each sound lives on its own track of the d
 | Play the sounds | keys 1 to 8 |
 | Record onto the disc | R, then 1 to 8 |
 | Scratch | drag anywhere on the spinning disc (only the rim when it is stopped) |
-| Move needle 2 | drag its knob, or use the position slider |
+| Move needle II | drag its knob, or use the position slider |
+| Clear one track | drag its numbered button downwards |
+| Center a pan | double-click its slider |
 | Undo and redo | Ctrl+Z and Ctrl+Shift+Z |
 
 Your rhythm is saved in the browser. "Copy link" makes an address that opens the same rhythm on another device.
