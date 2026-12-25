@@ -104,7 +104,7 @@ input::-webkit-slider-thumb{width:34px;height:var(--h);border-radius:0;backgroun
 <div class="pair"><label for="rtime">reverb time <b id="rtimev"></b><input id="rtime" type="range" min="0.2" max="8" step="0.1"></label><label for="rvol">reverb volume <b id="rvolv"></b><input id="rvol" type="range" min="0" max="100"></label></div></div></div>
 <p id="err" class="foot" hidden>Some sounds did not load. Reload the page.</p>
 <div id="tracks"></div>
-<details class="foot"><summary>help</summary><p>With the disc stopped, click or tap it to add or remove a point. Hold a point and drag up or down to change its strength: bigger plays louder. Drag from an empty step to paint several; on a touchscreen, hold for a moment first. The number on each track is how many steps it has per turn; different numbers make polyrhythms. Space starts and stops. While it spins, drag anywhere on the disc to brake, speed up or scratch: the rhythm keeps going behind it and comes back in place when you let go. With the disc stopped, only its rim scratches. With live record on (R), the numbered buttons or keys 1 to 8 write the point under needle I. Drag needle II along the rim to any position. The colored dots choose which tracks each needle reads. On each track, d turns on delay, r reverb, m mutes and s solos it. The pan slider under each track places it left or right; double-click it or tap its value to center it. Drag a numbered button downwards to clear its track. The division locks the delay to the BPM; moving the delay time sets it back to free. Record wav captures everything you hear until you stop it. Copy link stores the rhythm, sounds and settings in the address. Sounds marked with * are recreated by synthesis.</p></details>
+<details class="foot"><summary>help</summary><p>With the disc stopped, click or tap it to add or remove a point. Hold a point and drag up or down to change its strength: bigger plays louder. Drag from an empty step to paint several; on a touchscreen, hold for a moment first. The number on each track is how many steps it has per turn; different numbers make polyrhythms. Space starts and stops. While it spins, drag anywhere on the disc to brake, speed up or scratch: the rhythm keeps going behind it and comes back in place when you let go. With the disc stopped, only its rim scratches. With live record on (R), the numbered buttons or keys 1 to 8 write the point under needle I. Drag needle II along the rim to any position. The colored dots choose which tracks each needle reads. On each track, d turns on delay, r reverb (with both on, the echoes get reverb too), m mutes and s solos it. The pan slider under each track places it left or right; double-click it or tap its value to center it. Drag a numbered button downwards to clear its track. The division locks the delay to the BPM; moving the delay time sets it back to free. Record wav captures everything you hear until you stop it. Copy link stores the rhythm, sounds and settings in the address. Sounds marked with * are recreated by synthesis.</p></details>
 <div class="support"><h2 style="font:500 12px/1.4 Inter,'Helvetica Neue',Arial,sans-serif;margin:0">enjoying dream machine v?</h2><p>if you enjoy this project, consider supporting its development.</p><a href="https://buymeacoffee.com/cafecanela" target="_blank" rel="noopener noreferrer">support this project</a><p>thank you for keeping independent projects alive.</p></div>
 <div id="live" class="sr" aria-live="polite"></div>
 </section>
@@ -382,7 +382,7 @@ const swap=o=>{let ok;rebase(()=>ok=restore(o));if(ctx)loadKit(st.kit);return ok
 const travel=(a,b)=>{if(!a.length)return;const o=JSON.parse(a.pop());b.push(o.disc?JSON.stringify(st):snap());if(o.disc)swap(o);else st.disc=o;resync();ui()};
 
 /* ---------- Audio and clock. Position is counted in turns of the disc. ---------- */
-let ctx,master,lim,tapeReady,echo,sends=[],room=null,roomFor=0,dIn,rIn,dOut,rOut,gains=[],gates=[],voices=new Set(),pans=[],playing=false,basePos=0,baseT=0,nextN=[],doneT=0,openHat=null,recording=false;
+let ctx,master,lim,tapeReady,echo,echoWet,wIn,wet,sends=[],room=null,roomFor=0,dIn,rIn,dOut,rOut,gains=[],gates=[],voices=new Set(),pans=[],playing=false,basePos=0,baseT=0,nextN=[],doneT=0,openHat=null,recording=false;
 let hits=[];const flash=Array(8).fill(-9),tips=NEEDLES.map(()=>Array(8).fill(-9)),lastHit=Array(8).fill(-9),skip=new Set();
 const rate=()=>st.bpm/60/BEATS_PER_TURN;
 const posAt=t=>playing?basePos+Math.max(0,t-baseT)*rate():basePos;
@@ -405,23 +405,23 @@ function audio(){
  }
  return Promise.all([ctx.state!=='running'&&ctx.resume(),loadKit(st.kit)]);
 }
-/* Delay and reverb are single buses; each track sends its sound to them or not */
+/* Delay and reverb are single buses; each track sends its sound to them or not.
+   A second delay, fed only by tracks with both on, puts their echoes into the reverb. */
 function effects(){
- dIn=ctx.createGain();rIn=ctx.createGain();dOut=ctx.createGain();rOut=ctx.createGain();dOut.connect(master);rOut.connect(master);dOut.gain.value=st.fx.dv/50;rOut.gain.value=st.fx.rv/50;echo=ctx.createDelay(2);echo.delayTime.value=delayTime();
- const back=ctx.createGain(),lp=ctx.createBiquadFilter(),hp=ctx.createBiquadFilter();back.gain.value=FEEDBACK;lp.frequency.value=4200;hp.type='highpass';hp.frequency.value=180;
- dIn.connect(echo).connect(lp).connect(hp).connect(back).connect(echo);hp.connect(dOut);
- // the echoes also pass through the reverb, following the delay volume
- const wet=ctx.createGain();wet.gain.value=REVERB_SEND;dOut.connect(wet).connect(rIn);
- sends=gains.map((g,i)=>[dIn,rIn].map(to=>{const x=ctx.createGain();x.gain.value=0;pans[i].out.connect(x).connect(to);return x}));
+ dIn=ctx.createGain();wIn=ctx.createGain();rIn=ctx.createGain();dOut=ctx.createGain();wet=ctx.createGain();rOut=ctx.createGain();dOut.connect(master);wet.connect(rIn);rOut.connect(master);dOut.gain.value=st.fx.dv/50;wet.gain.value=st.fx.dv/50*REVERB_SEND;rOut.gain.value=st.fx.rv/50;
+ const line=(from,to)=>{const d=ctx.createDelay(2),back=ctx.createGain(),lp=ctx.createBiquadFilter(),hp=ctx.createBiquadFilter();d.delayTime.value=delayTime();back.gain.value=FEEDBACK;lp.frequency.value=4200;hp.type='highpass';hp.frequency.value=180;
+  from.connect(d).connect(lp).connect(hp).connect(back).connect(d);hp.connect(to);return d};
+ echo=line(dIn,dOut);echoWet=line(wIn,wet);
+ sends=gains.map((g,i)=>[dIn,rIn,wIn].map(to=>{const x=ctx.createGain();x.gain.value=0;pans[i].out.connect(x).connect(to);return x}));
  fxAudio(true);
 }
 const delayTime=()=>DIVS[st.fx.div]?DIVS[st.fx.div]*60/st.bpm:st.fx.ms/1000;
 let lastEcho=0,roomTimer;
 function fxAudio(now){
  if(!echo)return;const t=ctx.currentTime,d=delayTime();
- st.mix.forEach((x,i)=>[x.d&&DELAY_SEND,x.r&&REVERB_SEND].forEach((v,k)=>sends[i][k].gain.setTargetAtTime(v||0,t,.01)));
- dOut.gain.setTargetAtTime(st.fx.dv/50,t,.015);rOut.gain.setTargetAtTime(st.fx.rv/50,t,.015);
- if(d!==lastEcho){lastEcho=d;now?echo.delayTime.value=d:echo.delayTime.setTargetAtTime(d,t,.04)}
+ st.mix.forEach((x,i)=>[x.d&&DELAY_SEND,x.r&&REVERB_SEND,x.d&&x.r&&DELAY_SEND].forEach((v,k)=>sends[i][k].gain.setTargetAtTime(v||0,t,.01)));
+ dOut.gain.setTargetAtTime(st.fx.dv/50,t,.015);wet.gain.setTargetAtTime(st.fx.dv/50*REVERB_SEND,t,.015);rOut.gain.setTargetAtTime(st.fx.rv/50,t,.015);
+ if(d!==lastEcho){lastEcho=d;for(const e of[echo,echoWet])now?e.delayTime.value=d:e.delayTime.setTargetAtTime(d,t,.04)}
  if(roomFor!==st.fx.rev){clearTimeout(roomTimer);roomTimer=setTimeout(newRoom,now?0:90)}
 }
 // the room is noise that decays and darkens; when the time changes, the new one fades in as the old one fades out
@@ -491,19 +491,19 @@ function tapeCore(sr){
     const noise=dust*.03*Math.min(2,v)*level+hum;outs[0][i]+=noise;outs[1][i]+=noise;
    }}};
 }
-const split=n=>{const x=ctx.createChannelSplitter(6);n.connect(x);[master,dIn,rIn].forEach((to,k)=>{const m=ctx.createChannelMerger(2);x.connect(m,2*k,0);x.connect(m,2*k+1,1);m.connect(to)})};
+const split=n=>{const x=ctx.createChannelSplitter(8);n.connect(x);[master,dIn,rIn,wIn].forEach((to,k)=>{const m=ctx.createChannelMerger(2);x.connect(m,2*k,0);x.connect(m,2*k+1,1);m.connect(to)})};
 async function loadTape(){
  try{
   const url=URL.createObjectURL(new Blob([`registerProcessor('tape',class extends AudioWorkletProcessor{constructor(){super();this.c=(${tapeCore})(sampleRate);this.port.onmessage=e=>this.c.msg(e.data)}process(_,o){this.c.fill(o[0]);return true}});registerProcessor('recorder',class extends AudioWorkletProcessor{constructor(){super();this.b=new Int16Array(8192);this.n=0;this.port.onmessage=()=>{this.port.postMessage(this.b.slice(0,this.n));this.port.postMessage(0);this.end=1}}process([a]){if(this.end)return false;for(let i=0;i<128;i++){for(let c=0;c<2;c++)this.b[this.n++]=Math.max(-1,Math.min(1,(a[c]||a[0])?.[i]||0))*32767}if(this.n===8192){this.port.postMessage(this.b.slice());this.n=0}return true}})`],{type:'text/javascript'}));
-  await ctx.audioWorklet.addModule(url);const n=new AudioWorkletNode(ctx,'tape',{numberOfInputs:0,outputChannelCount:[6],channelCountMode:'explicit',channelInterpretation:'discrete'});split(n);tapeNode=m=>n.port.postMessage(m);
+  await ctx.audioWorklet.addModule(url);const n=new AudioWorkletNode(ctx,'tape',{numberOfInputs:0,outputChannelCount:[8],channelCountMode:'explicit',channelInterpretation:'discrete'});split(n);tapeNode=m=>n.port.postMessage(m);
  }catch{ // browsers without AudioWorklet
-  const c=tapeCore(ctx.sampleRate),n=ctx.createScriptProcessor(512,1,6);n.onaudioprocess=e=>c.fill([0,1,2,3,4,5].map(k=>e.outputBuffer.getChannelData(k)));split(n);tapeNode=m=>c.msg(m);loadTape.keep=n;
+  const c=tapeCore(ctx.sampleRate),n=ctx.createScriptProcessor(512,1,8);n.onaudioprocess=e=>c.fill([0,1,2,3,4,5,6,7].map(k=>e.outputBuffer.getChannelData(k)));split(n);tapeNode=m=>c.msg(m);loadTape.keep=n;
  }
 }
 // mixes one turn of the pattern as it sounds now: sounds, volumes, needles, swing and BPM
 function tape(){
  const key=JSON.stringify(st);if(key===tapeKey&&tapeBuf)return tapeBuf;
- const sr=ctx.sampleRate,len=Math.round(sr/rate()),out=[0,1,2,3,4,5].map(()=>new Float32Array(len)),solo=st.mix.some(x=>x.s),ev=[];
+ const sr=ctx.sampleRate,len=Math.round(sr/rate()),out=[0,1,2,3,4,5,6,7].map(()=>new Float32Array(len)),solo=st.mix.some(x=>x.s),ev=[];
  st.needles.forEach(N=>{if(N.on&&N.vol)disc().t.forEach((x,i)=>{const m=st.mix[i];if(!N.reads[i]||m.m||(solo&&!m.s)||!m.v)return;
   x.forEach((v,k)=>{if(v)ev.push({i,id:soundOf(i),s:Math.round((stepPos(k,i)+N.at)%1*len)%len,vol:(N.vol/100*v*m.v/100)**1.5})})})});
  const hats=ev.filter(e=>/^(ch|oh)/.test(e.id)),near=sr*.002;
@@ -512,7 +512,7 @@ function tape(){
   const snd=buffers[st.kit]?.[e.id];if(!snd)return;
   const data=snd.buf.getChannelData(0);let end=data.length;
   if(/^oh/.test(e.id))for(const o of hats){const d=(o.s-e.s+len)%len;if(d>near)end=Math.min(end,d)}
-  const x=st.mix[e.i],lr=sides(x.p);[1,x.d&&DELAY_SEND,x.r&&REVERB_SEND].forEach((send,c)=>{if(!send)return;lr.forEach((side,h)=>{const o=out[2*c+h],v=snd.gain*e.vol*send*side;for(let k=0,q=e.s;k<end;k++){o[q]+=data[k]*v;if(++q===len)q=0}})});
+  const x=st.mix[e.i],lr=sides(x.p);[1,x.d&&DELAY_SEND,x.r&&REVERB_SEND,x.d&&x.r&&DELAY_SEND].forEach((send,c)=>{if(!send)return;lr.forEach((side,h)=>{const o=out[2*c+h],v=snd.gain*e.vol*send*side;for(let k=0,q=e.s;k<end;k++){o[q]+=data[k]*v;if(++q===len)q=0}})});
  });
  tapeKey=buffers[st.kit]?key:'';return tapeBuf=out;
 }
