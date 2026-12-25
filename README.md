@@ -15,6 +15,8 @@ A turntable that is a drum sequencer. Each sound lives on its own track of the d
 - Scratch anywhere on the spinning disc while the rhythm keeps going behind it, and a vinyl slow-down on stop
 - Delay and reverb per track, with the delay locked to the BPM or free; with both on, the echoes pass through the reverb
 - Stereo pan for each track
+- Probability and pitch for needle II, and its angle can be typed
+- Metronome with accented strong beats
 - Mouse, keyboard and touch, including two hands at once on an iPad
 - Live recording onto the disc, WAV recording and rhythms shared by link
 
