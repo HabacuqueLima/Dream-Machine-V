@@ -62,6 +62,30 @@ option{color:#1b1814;background:#eee5d2}
 .len{text-align:center;text-align-last:center;font-variant-numeric:tabular-nums;text-overflow:clip}
 .lbl{grid-column:1;text-align:center;opacity:.6}.pan{grid-column:2/4}.panv{grid-column:4/-1;justify-self:start;padding-left:6px;font-variant-numeric:tabular-nums}
 .deg{cursor:text;touch-action:manipulation}.degin{width:5.5em;font:inherit;font-size:16px;background:transparent;color:inherit;border:0;border-bottom:1px solid;padding:0}
+.snd{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+/* the picker looks like a small pocket synth: pale metal, a black screen and coloured knobs */
+dialog{box-sizing:border-box;width:min(380px,calc(100vw - 20px));max-height:82vh;max-height:82dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0;background:#d9dad7;color:#111;border:0;border-radius:18px;box-shadow:inset 0 1px 0 #fff,0 0 0 1px #8d8f8c,0 18px 50px #0008;font-size:13px}
+dialog::backdrop{background:#0d0c16a6}
+dialog .in{padding:0 12px 14px}
+dialog .head{position:sticky;top:0;z-index:1;background:#d9dad7;display:flex;align-items:center;gap:8px;padding:12px 0 10px}
+dialog .head b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#0c0c0c;color:#ff6a1f;font:500 13px/36px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:0 12px;border-radius:8px}
+dialog .head button{min-height:36px;min-width:52px;padding:0 10px;border-radius:18px;background:#f4f4f1;box-shadow:0 2px 0 #8d8f8c}
+dialog h2{margin:8px 2px 6px;font:400 10px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;color:#55574f}
+dialog .list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+dialog .list button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:8px;text-align:left;padding:8px;background:#f4f4f1;border-radius:9px;box-shadow:0 3px 0 #9a9c98;line-height:1.2;overflow-wrap:anywhere}
+dialog .list button:active{transform:translateY(2px);box-shadow:0 1px 0 #9a9c98}
+dialog .list i{display:flex;justify-content:space-between;align-items:center;width:100%;font:400 10px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-style:normal;color:#6d6f69}
+/* a folder: a tab on top and a knob in one of four colours */
+dialog .folders{row-gap:14px}dialog .folders button{font-size:12px;letter-spacing:-.01em;padding:8px 6px}
+dialog .folders button{position:relative;min-height:76px;border-radius:0 9px 9px 9px;margin-top:6px}
+dialog .folders button::before{content:"";position:absolute;left:0;bottom:100%;width:44%;height:6px;background:inherit;border-radius:6px 6px 0 0}
+dialog .folders i::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--k);box-shadow:inset 0 0 0 1px #0003,0 2px 0 #0003}
+dialog .folders button:nth-child(4n+1){--k:#1d6fe0}dialog .folders button:nth-child(4n+2){--k:#1fa35a}dialog .folders button:nth-child(4n+3){--k:#fff}dialog .folders button:nth-child(4n){--k:#ff5a14}
+dialog .sounds button{min-height:58px}
+dialog .list [aria-current=true]{background:#111;color:#fff}
+dialog .list [aria-pressed=true]{background:#ff5a14;color:#111;box-shadow:0 3px 0 #a83a0b}
+dialog .list [aria-current=true] i,dialog .list [aria-pressed=true] i{color:inherit}
+@media(min-width:700px){dialog{width:600px}dialog .list{grid-template-columns:repeat(5,minmax(0,1fr))}dialog .in{padding:0 18px 20px}}
 .m{color:#1b1814a0}.m[aria-pressed=true]{color:var(--paper);background:var(--ink)}
 .acts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;border-top:1px solid var(--hair);padding-top:6px}
 .support{grid-column:1/-1;border-top:1px solid var(--hair);padding-top:10px;display:grid;gap:8px;text-align:center;text-transform:none}.support p{color:var(--ink);max-width:42ch;margin:0 auto}.support a{display:inline-block;justify-self:center;padding:9px 16px;border:1px solid var(--ink);border-radius:999px;background:#ffdd00;color:#171717;text-decoration:none;font:500 11px/1.4 Inter,"Helvetica Neue",Arial,sans-serif;text-transform:none}.support a:focus-visible{outline:1.5px solid var(--blue);outline-offset:3px}
@@ -95,7 +119,7 @@ input::-webkit-slider-thumb{width:34px;height:var(--h);border-radius:0;backgroun
 <label for="swing">swing <b id="swingv"></b><input id="swing" type="range" min="0" max="60"></label>
 </div>
 <div class="line" role="group" aria-label="Steps per turn"><span>steps</span><div class="set" id="steps"></div></div>
-<div class="acts"><button id="undo">undo</button><button id="redo">redo</button><button id="clear">clear</button><button id="tap">tap</button><button id="click" aria-pressed="false" title="Metronome: beat 1 highest, beat 3 next. Not recorded in the WAV">click</button><button id="zero" title="Back to the start of the pattern">rewind</button></div>
+<div class="acts"><button id="undo">undo</button><button id="redo">redo</button><button id="clear">clear</button><button id="tap">tap</button><button id="click" aria-pressed="false" title="Metronome: beat 1 accented. Not recorded in the WAV">click</button><button id="zero" title="Back to the start of the pattern">rewind</button></div>
 <div class="acts"><button id="wav" title="Record everything you hear to WAV, scratch and effects included">record wav</button><button id="toss" hidden>discard</button><button id="share" title="Copy a link that opens this rhythm">copy link</button></div>
 <p id="note" aria-live="polite" hidden></p><input id="link" readonly aria-label="Rhythm link" hidden>
 </div>
@@ -105,11 +129,12 @@ input::-webkit-slider-thumb{width:34px;height:var(--h);border-radius:0;backgroun
 <div class="pair"><label for="rtime">reverb time <b id="rtimev"></b><input id="rtime" type="range" min="0.2" max="8" step="0.1"></label><label for="rvol">reverb volume <b id="rvolv"></b><input id="rvol" type="range" min="0" max="100"></label></div></div></div>
 <p id="err" class="foot" hidden>Some sounds did not load. Reload the page.</p>
 <div id="tracks"></div>
-<details class="foot"><summary>help</summary><p>With the disc stopped, click or tap it to add or remove a point. Hold a point and drag up or down to change its strength: bigger plays louder. Drag from an empty step to paint several; on a touchscreen, hold for a moment first. The number on each track is how many steps it has per turn; different numbers make polyrhythms. Space starts and stops. While it spins, drag anywhere on the disc to brake, speed up or scratch: the rhythm keeps going behind it and comes back in place when you let go. With the disc stopped, only its rim scratches. With live record on (R), the numbered buttons or keys 1 to 8 write the point under needle I. Drag needle II along the rim to any position, or double-click its angle to type it. Its probability slider sets how often it plays the points it passes, and pitch tunes it up or down in semitones (double-click for 0). Click turns a metronome on and off. The colored dots choose which tracks each needle reads. On each track, d turns on delay, r reverb (with both on, the echoes get reverb too), m mutes and s solos it. The pan slider under each track places it left or right; double-click it or tap its value to center it. Drag a numbered button downwards to clear its track. The division locks the delay to the BPM; moving the delay time sets it back to free. Record wav captures everything you hear until you stop it. Copy link stores the rhythm, sounds and settings in the address. Sounds marked with * are recreated by synthesis.</p></details>
+<details class="foot"><summary>help</summary><p>With the disc stopped, click or tap it to add or remove a point. Hold a point and drag up or down to change its strength: bigger plays louder. Drag from an empty step to paint several; on a touchscreen, hold for a moment first. The number on each track is how many steps it has per turn; different numbers make polyrhythms. Space starts and stops. While it spins, drag anywhere on the disc to brake, speed up or scratch: the rhythm keeps going behind it and comes back in place when you let go. With the disc stopped, only its rim scratches. With live record on (R), the numbered buttons or keys 1 to 8 write the point under needle I. Drag needle II along the rim to any position, or double-click its angle to type it. Its probability slider sets how often it plays the points it passes, and pitch tunes it up or down in semitones (double-click for 0). Click turns a metronome on and off. The colored dots choose which tracks each needle reads. On each track, d turns on delay, r reverb (with both on, the echoes get reverb too), m mutes and s solos it. Tap the name of a sound to choose another, from any machine: a sound taken from another machine stays when you switch machines. The pan slider under each track places it left or right; double-click it or tap its value to center it. Drag a numbered button downwards to clear its track. The division locks the delay to the BPM; moving the delay time sets it back to free. Record wav captures everything you hear until you stop it. Copy link stores the rhythm, sounds and settings in the address. Sounds marked with * are recreated by synthesis.</p></details>
 <div class="support"><h2 style="font:500 12px/1.4 Inter,'Helvetica Neue',Arial,sans-serif;margin:0">enjoying dream machine v?</h2><p>if you enjoy this project, consider supporting its development.</p><a href="https://buymeacoffee.com/cafecanela" target="_blank" rel="noopener noreferrer">support this project</a><p>thank you for keeping independent projects alive.</p></div>
 <div id="live" class="sr" aria-live="polite"></div>
 </section>
 </main>
+<dialog id="pick" aria-label="Choose a sound"></dialog>
 <script>
 {
 /* ---------- Easy things to change ---------- */
@@ -357,7 +382,7 @@ const dry=()=>({div:'1/8.',ms:400,rev:1.8,dv:50,rv:50});
 const fresh=({at,on,prob,pitch})=>({at,on,vol:100,reads:Array(8).fill(1),...(prob!==undefined&&{prob,pitch})});
 // playing speed for a pitch given in semitones
 const speedOf=semis=>2**((semis||0)/12);
-const blank=()=>({steps:16,t:TRACKS.map(()=>none(16))});
+const blank=()=>({steps:32,t:TRACKS.map(()=>none(32))});
 let st={kit:'tr-707',fx:dry(),bpm:108,swing:0,disc:blank(),needles:NEEDLES.map(fresh),mix:TRACKS.map(T=>({v:T.vol,p:0,m:0,s:0,snd:T.sound}))};
 const valid=s=>s&&s.bpm>=40&&s.bpm<=220&&s.swing>=0&&s.swing<=60&&s.disc&&STEP_CHOICES.includes(s.disc.steps)&&s.disc.t?.length===8&&s.disc.t.every(x=>x.length>=MIN_STEPS&&x.length<=MAX_STEPS)&&s.mix?.length===8&&s.mix.every(x=>typeof x.snd==='string')&&Object.hasOwn(KITS,s.kit)&&Array.isArray(s.needles)&&s.needles.every(n=>n.at>=0&&n.at<1);
 // also accepts the old format, with four discs: keeps the one that was open
@@ -369,20 +394,27 @@ function restore(s){
  s.needles=NEEDLES.map((N,j)=>({...fresh(N),...s.needles[j]}));
  s.disc.t=s.disc.t.map(x=>x.map(v=>v?level(+v||1):0));for(const x of[...s.mix.map(x=>[x,'v']),...s.needles.map(x=>[x,'vol'])])x[0][x[1]]=Math.max(0,Math.min(100,x[0][x[1]]));
  s.needles.forEach(N=>{if('prob' in N){const v=Math.round(+N.prob);N.prob=v>=0&&v<=100?v:100;N.pitch=Math.max(-12,Math.min(12,Math.round(+N.pitch||0)))}});
+ s.mix.forEach(x=>{if(x.from&&!(Object.hasOwn(KITS,x.from)&&Object.hasOwn(KITS[x.from].sounds,x.snd)))delete x.from});
  s.mix.forEach(x=>x.p=Math.max(-100,Math.min(100,Math.round((+x.p||0)/5)*5)));
  s.fx={...dry(),...s.fx};if(s.fx.div==='livre')s.fx.div='free';if(!(s.fx.div in DIVS)||!(s.fx.ms>=40&&s.fx.ms<=1500)||!(s.fx.rev>=.2&&s.fx.rev<=8)||!(s.fx.dv>=0&&s.fx.dv<=100)||!(s.fx.rv>=0&&s.fx.rv<=100))s.fx=dry();st=s;return true;
 }
 for(const k of[KEY,OLD])try{if(restore(JSON.parse(localStorage.getItem(k))))break}catch{}
-// sound the track plays on the current machine; the original choice stays in mix[i].snd
-const soundOf=i=>{const{sounds,alt}=KITS[st.kit],want=st.mix[i].snd;return[want,alt[want],want.replace(/\d$/,''),TRACKS[i].sound,alt[TRACKS[i].sound]].find(x=>sounds[x])};
-const nameOf=i=>KITS[st.kit].sounds[soundOf(i)][1];
+// an empty disc always starts with 32 steps; a saved rhythm keeps its own
+if(!st.disc.t.some(x=>x.some(Boolean)))st.disc=blank();
+// A track follows the current machine, or keeps a sound taken from another one (mix[i].from)
+const srcOf=i=>st.mix[i].from||st.kit;
+// the sound it plays; without "from", the original choice stays in mix[i].snd and is matched to the machine
+const soundOf=i=>{const{sounds,alt}=KITS[srcOf(i)],want=st.mix[i].snd;return[want,alt[want],want.replace(/\d$/,''),TRACKS[i].sound,alt[TRACKS[i].sound]].find(x=>sounds[x])};
+const nameOf=i=>KITS[srcOf(i)].sounds[soundOf(i)][1];
+const needed=()=>[...new Set([st.kit,...st.mix.map((_,i)=>srcOf(i))])];
+const loadAll=()=>Promise.all(needed().map(loadKit));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const $=i=>document.getElementById(i), disc=()=>st.disc;
 const past=[],future=[];
 const snap=()=>JSON.stringify(st.disc);
 const remember=()=>{past.push(snap());if(past.length>100)past.shift();future.length=0};
 // opening a rhythm from a link replaces everything, so there undo keeps the whole state
-const swap=o=>{let ok;rebase(()=>ok=restore(o));if(ctx)loadKit(st.kit);return ok};
+const swap=o=>{let ok;rebase(()=>ok=restore(o));if(ctx)loadAll();return ok};
 const travel=(a,b)=>{if(!a.length)return;const o=JSON.parse(a.pop());b.push(o.disc?JSON.stringify(st):snap());if(o.disc)swap(o);else st.disc=o;resync();ui()};
 
 /* ---------- Audio and clock. Position is counted in turns of the disc. ---------- */
@@ -407,7 +439,7 @@ function audio(){
   // gates only close what the disc plays (scratch and stop); keys 1 to 8 bypass them
   gates=gains.map(g=>{const x=ctx.createGain();x.connect(g);return x});effects();tapeReady=loadTape();
  }
- return Promise.all([ctx.state!=='running'&&ctx.resume(),loadKit(st.kit)]);
+ return Promise.all([ctx.state!=='running'&&ctx.resume(),loadAll()]);
 }
 /* Delay and reverb are single buses; each track sends its sound to them or not.
    A second delay, fed only by tracks with both on, puts their echoes into the reverb. */
@@ -440,16 +472,16 @@ function mix(now){if(!ctx)return;const solo=st.mix.some(x=>x.s);st.mix.forEach((
 // left and right levels of a pan position, the same law as the panner above
 const sides=p=>{const a=(p/100+1)*Math.PI/4;return[Math.SQRT2*Math.cos(a),Math.SQRT2*Math.sin(a)]};
 function hit(i,t,vol,force=1,pitch=0){
- const id=soundOf(i),snd=buffers[st.kit]?.[id];if(!snd)return;
+ const id=soundOf(i),snd=buffers[srcOf(i)]?.[id];if(!snd)return;
  // as on the original machine, the two hi-hats choke each other
  if(/^(ch|oh)/.test(id)&&openHat){openHat.gain.cancelScheduledValues(t);openHat.gain.setTargetAtTime(0,t,.006);openHat=null}
  const src=ctx.createBufferSource(),v=ctx.createGain();src.buffer=snd.buf;src.playbackRate.value=speedOf(pitch);v.gain.value=snd.gain*((vol??100)/100*force)**1.5;src.connect(v).connect(vol===undefined?gains[i]:gates[i]);src.start(t);
  if(vol!==undefined){voices.add(src);src.onended=()=>voices.delete(src)}
  if(/^oh/.test(id))openHat=v;
  }
-// metronome, four beats per turn; the strong beats (1 and 3) are higher and louder
+// metronome, four beats per turn; only beat 1 is accented
 let clicking=false,beat=0;
-function tock(t,b){const [f,level]=[[1760,.5],[990,.16],[1320,.3],[990,.16]][((b%4)+4)%4],o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.06)}
+function tock(t,b){const [f,level]=b%4===0?[1760,.5]:[990,.16],o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.06)}
 // nextN[j][i]: next step of track i to reach needle j (can be negative before the first turn)
 function findNext(p){beat=Math.ceil(p*4-1e-6);nextN=st.needles.map(({at})=>{return disc().t.map((x,i)=>{let n=Math.floor((p-at)*x.length)-2;while(stepPos(n,i)+at<p-1e-7)n++;return n})});skip.clear()}
 const wrap=(n,i)=>{const s=disc().t[i].length;return(n%s+s)%s};
@@ -514,18 +546,18 @@ function tape(){
  const key=JSON.stringify(st);if(key===tapeKey&&tapeBuf)return tapeBuf;
  const sr=ctx.sampleRate,len=Math.round(sr/rate()),out=[0,1,2,3,4,5,6,7].map(()=>new Float32Array(len)),solo=st.mix.some(x=>x.s),ev=[];
  st.needles.forEach(N=>{if(N.on&&N.vol)disc().t.forEach((x,i)=>{const m=st.mix[i];if(!N.reads[i]||m.m||(solo&&!m.s)||!m.v)return;
-  x.forEach((v,k)=>{if(v&&(Math.imul(i*64+k+1,2654435761)>>>0)%100<(N.prob??100))ev.push({i,id:soundOf(i),s:Math.round((stepPos(k,i)+N.at)%1*len)%len,pitch:N.pitch||0,vol:(N.vol/100*v*m.v/100)**1.5})})})});
+  x.forEach((v,k)=>{if(v&&(Math.imul(i*64+k+1,2654435761)>>>0)%100<(N.prob??100))ev.push({i,kit:srcOf(i),id:soundOf(i),s:Math.round((stepPos(k,i)+N.at)%1*len)%len,pitch:N.pitch||0,vol:(N.vol/100*v*m.v/100)**1.5})})})});
  const hats=ev.filter(e=>/^(ch|oh)/.test(e.id)),near=sr*.002;
  ev.forEach((e,n)=>{
   if(ev.some((o,m)=>m!==n&&o.i===e.i&&o.pitch===e.pitch&&Math.abs(o.s-e.s)<=near&&(o.vol>e.vol||o.vol===e.vol&&m<n)))return;
-  const snd=buffers[st.kit]?.[e.id];if(!snd)return;
+  const snd=buffers[e.kit]?.[e.id];if(!snd)return;
   let data=snd.buf.getChannelData(0);
   if(e.pitch){const r=speedOf(e.pitch),from=data;data=new Float32Array(Math.floor((from.length-1)/r));for(let k=0;k<data.length;k++){const q=k*r,a=q|0;data[k]=from[a]+(from[a+1]-from[a])*(q-a)}}
   let end=data.length;
   if(/^oh/.test(e.id))for(const o of hats){const d=(o.s-e.s+len)%len;if(d>near)end=Math.min(end,d)}
   const x=st.mix[e.i],lr=sides(x.p);[1,x.d&&DELAY_SEND,x.r&&REVERB_SEND,x.d&&x.r&&DELAY_SEND].forEach((send,c)=>{if(!send)return;lr.forEach((side,h)=>{const o=out[2*c+h],v=snd.gain*e.vol*send*side;for(let k=0,q=e.s;k<end;k++){o[q]+=data[k]*v;if(++q===len)q=0}})});
  });
- tapeKey=buffers[st.kit]?key:'';return tapeBuf=out;
+ tapeKey=needed().every(k=>buffers[k])?key:'';return tapeBuf=out;
 }
 const gate=v=>gates.forEach(x=>x.gain.setTargetAtTime(v,ctx.currentTime,.004));
 // disc position on screen: in the hand, braking, returning to place or spinning normally
@@ -618,7 +650,7 @@ const DIGITS='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 // walks the state field by field; io(value,bits) writes the value or returns the one read
 function carry(s,io){
  const num=(o,k,b,m=1)=>{o[k]=Math.round(io(Math.round((+o[k]||0)*m),b))/m},one=(o,k,list,b)=>{o[k]=list[io(Math.max(0,list.indexOf(o[k])),b)]};
- const II=s.needles[1],ver=io(II.pitch?4:II.prob<100?3:s.mix.some(x=>x.p)?2:1,4);if(ver<1||ver>4)throw 'version';
+ const II=s.needles[1],ver=io(s.mix.some(x=>x.from)?5:II.pitch?4:II.prob<100?3:s.mix.some(x=>x.p)?2:1,4);if(ver<1||ver>5)throw 'version';
  one(s,'kit',Object.keys(KITS),5);num(s,'bpm',8);num(s,'swing',6);one(s.disc,'steps',STEP_CHOICES,3);
  one(s.fx,'div',Object.keys(DIVS),3);num(s.fx,'ms',11);num(s.fx,'rev',7,10);num(s.fx,'dv',7);num(s.fx,'rv',7);
  s.needles.slice(0,2).forEach(N=>{num(N,'at',11,1440);num(N,'on',1);num(N,'vol',7);N.reads.forEach((_,i)=>num(N.reads,i,1))});
@@ -626,6 +658,7 @@ function carry(s,io){
   const t=s.disc.t[i],n=io(t.length-MIN_STEPS,5)+MIN_STEPS,varied=io(+t.some(v=>v&&v!==1),1);s.disc.t[i]=Array.from({length:n},(_,k)=>!io(t[k]?1:0,1)?0:varied&&io(+(t[k]!==1),1)?io(Math.round((t[k]||1)*10),4)/10:1)});
  s.mix.forEach(x=>x.p=ver>1?io((x.p+100)/5,6)*5-100:0);
  II.prob=ver>2?io(II.prob,7):100;II.pitch=ver>3?io(II.pitch+12,5)-12:0;
+ s.mix.forEach(x=>{if(ver>4&&io(+!!x.from,1))one(x,'from',Object.keys(KITS),5);else delete x.from});
  return s;
 }
 function encode(){
@@ -850,7 +883,7 @@ $('needles').innerHTML=`<div class="line"><span>needle</span><div class="set">${
 $('steps').innerHTML=STEP_CHOICES.map(n=>`<button id="steps${n}">${n}</button>`).join('');
 $('kit').innerHTML=['recordings','synthesis'].map((g,i)=>`<optgroup label="${g}">${Object.entries(KITS).filter(([,x])=>!!x.synth===!!i).map(([k,x])=>`<option value="${k}">${x.name}</option>`).join('')}</optgroup>`).join('');
 const lengths=Array.from({length:MAX_STEPS-MIN_STEPS+1},(_,k)=>`<option>${k+MIN_STEPS}</option>`).join('');
-$('tracks').innerHTML=TRACKS.map((T,i)=>`<div class="t" style="--c:${T.color};--f:${T.fg}"><button class="pad" id="pad${i}" title="Play (key ${i+1}), drag down to clear the track" aria-label="Play track ${i+1}"><span>${i+1}</span></button><select id="snd${i}" aria-label="Track ${i+1} sound"></select><input id="vol${i}" type="range" min="0" max="100" aria-label="Track ${i+1} volume"><select id="len${i}" class="len" title="Track steps" aria-label="Track ${i+1} steps">${lengths}</select><button class="m" id="dly${i}" title="Delay" aria-label="Delay on track ${i+1}">d</button><button class="m" id="rev${i}" title="Reverb" aria-label="Reverb on track ${i+1}">r</button><button class="m" id="mute${i}" title="Mute" aria-label="Mute track ${i+1}">m</button><button class="m" id="solo${i}" title="Solo" aria-label="Solo track ${i+1}">s</button><span class="lbl">pan</span><input id="pan${i}" class="pan" type="range" min="-100" max="100" step="5" aria-label="Track ${i+1} pan"><button id="panv${i}" class="panv" title="Center" aria-label="Center track ${i+1}"></button></div>`).join('');
+$('tracks').innerHTML=TRACKS.map((T,i)=>`<div class="t" style="--c:${T.color};--f:${T.fg}"><button class="pad" id="pad${i}" title="Play (key ${i+1}), drag down to clear the track" aria-label="Play track ${i+1}"><span>${i+1}</span></button><button id="snd${i}" class="snd" aria-haspopup="dialog"></button><input id="vol${i}" type="range" min="0" max="100" aria-label="Track ${i+1} volume"><select id="len${i}" class="len" title="Track steps" aria-label="Track ${i+1} steps">${lengths}</select><button class="m" id="dly${i}" title="Delay" aria-label="Delay on track ${i+1}">d</button><button class="m" id="rev${i}" title="Reverb" aria-label="Reverb on track ${i+1}">r</button><button class="m" id="mute${i}" title="Mute" aria-label="Mute track ${i+1}">m</button><button class="m" id="solo${i}" title="Solo" aria-label="Solo track ${i+1}">s</button><span class="lbl">pan</span><input id="pan${i}" class="pan" type="range" min="-100" max="100" step="5" aria-label="Track ${i+1} pan"><button id="panv${i}" class="panv" title="Center" aria-label="Center track ${i+1}"></button></div>`).join('');
 $('divs').innerHTML=Object.keys(DIVS).map((k,i)=>`<button id="div${i}">${k}</button>`).join('');
 const press2=(id,v)=>$(id).setAttribute('aria-pressed',!!v);
 function transport(){$('play').innerHTML=playing?'<svg viewBox="0 0 10 10"><path d="M1 0h3v10H1zM6 0h3v10H6z"/></svg>':'<svg viewBox="0 0 10 10"><path d="M2 0l8 5-8 5z"/></svg>';$('play').setAttribute('aria-label',playing?'Stop':'Play');$('play').title=(playing?'Stop':'Play')+' (space)'}
@@ -859,11 +892,29 @@ function needleUi(){
  st.needles.forEach((N,j)=>{press2('needle'+j,N.on);
   N.reads.forEach((v,i)=>{const b=$(`read${j}-${i}`);press2(b.id,v);b.disabled=!N.on;b.title=b.ariaLabel=`Track ${i+1}: ${nameOf(i)}`});if(!j)return;
   const deg=Math.round(N.at*1440)/4;$('at'+j).value=deg;$('at'+j).disabled=$('nvol'+j).disabled=$('prob'+j).disabled=!N.on;$('prob'+j).value=N.prob;$('probv'+j).textContent=N.prob+'%';$('pitch'+j).disabled=!N.on;$('pitch'+j).value=N.pitch;$('pitchv'+j).textContent=(N.pitch>0?'+':'')+N.pitch+' st';$('nvol'+j).value=N.vol;$('nvolv'+j).textContent=N.vol+'%';$('atv'+j).textContent=deg.toLocaleString('en-US')+'°'})}
-let optionsOf='';
-function kitUi(){
- $('kit').value=st.kit;if(optionsOf===st.kit)return;optionsOf=st.kit;
- const html=Object.entries(KITS[st.kit].sounds).map(([id,[,n]])=>`<option value="${id}">${n}</option>`).join('');TRACKS.forEach((_,i)=>$('snd'+i).innerHTML=html);
+function kitUi(){$('kit').value=st.kit}
+/* Sound picker: first one folder per machine, then the sounds inside it. It stays open to try several. */
+const GROUPS=['recordings','synthesis'];let picking=0,folder=null;
+function pickUi(){
+ const i=picking,two=n=>String(n).padStart(2,'0'),kits=Object.entries(KITS).sort((a,b)=>!!a[1].synth-!!b[1].synth);
+ const head=(t,back)=>`<div class="head">${back?'<button data-back aria-label="Back to folders">\u2190</button>':''}<b>${t}</b><button data-done>done</button></div>`;
+ $('pick').innerHTML='<div class="in">'+(folder===null?head(`track ${i+1} \u00b7 ${nameOf(i)}`)+GROUPS.map((g,n)=>`<h2>${g}</h2><div class="list folders">${kits.map(([k,x],m)=>!!x.synth===!!n?`<button data-kit="${k}"${k===srcOf(i)?' aria-current="true"':''}><i>${two(m+1)}</i>${x.name}</button>`:'').join('')}</div>`).join('')
+  :head(KITS[folder].name,true)+`<div class="list sounds">${Object.entries(KITS[folder].sounds).map(([id,[,n]],m)=>`<button data-snd="${id}" aria-pressed="${folder===srcOf(i)&&id===soundOf(i)}"><i>${two(m+1)}</i>${n}</button>`).join('')}</div>`)+'</div>';
 }
+function openPick(i){picking=i;folder=null;pickUi();$('pick').showModal();$('pick').scrollTop=0}
+async function choose(id){
+ const i=picking,k=folder;try{await fetchKit(k);if(ctx)await loadKit(k)}catch{showError(true);return}
+ const x=st.mix[i];x.snd=id;if(k===st.kit)delete x.from;else x.from=k;ui();if(folder===k){pickUi();$('pick').querySelector(`[data-snd="${id}"]`).focus()}preview(i);
+}
+$('pick').onclick=e=>{
+ // a click outside the box closes it
+ const r=$('pick').getBoundingClientRect();if(e.detail&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))return $('pick').close();
+ const b=e.target.closest('button');if(!b)return;
+ if('done' in b.dataset)$('pick').close();
+ else if('back' in b.dataset){folder=null;pickUi()}
+ else if(b.dataset.kit){folder=b.dataset.kit;fetchKit(folder).then(()=>ctx&&loadKit(folder)).catch(()=>showError(true));pickUi();$('pick').scrollTop=0}
+ else if(b.dataset.snd)choose(b.dataset.snd);
+};
 let asked='';
 async function setKit(k){
  asked=k;try{await fetchKit(k);if(ctx)await loadKit(k)}catch{showError(true);if(asked===k)$('kit').value=st.kit;return}
@@ -878,7 +929,7 @@ const panUi=i=>{const v=st.mix[i].p;$('pan'+i).value=v;$('panv'+i).textContent=!
 function ui(){kitUi();fxUi();
  $('bpm').value=st.bpm;$('bpmv').textContent=st.bpm;$('swing').value=st.swing;$('swingv').textContent=st.swing+'%';
  needleUi();STEP_CHOICES.forEach(n=>press2('steps'+n,disc().t.every(x=>x.length===n)));
- st.mix.forEach((x,i)=>{$('vol'+i).value=x.v;panUi(i);$('len'+i).value=disc().t[i].length;$('snd'+i).value=soundOf(i);press2('dly'+i,x.d);press2('rev'+i,x.r);press2('mute'+i,x.m);press2('solo'+i,x.s)});
+ st.mix.forEach((x,i)=>{$('vol'+i).value=x.v;panUi(i);$('len'+i).value=disc().t[i].length;{const b=$('snd'+i),from=x.from&&x.from!==st.kit?' \u00b7 '+KITS[x.from].name:'';b.textContent=nameOf(i)+from;b.title=b.ariaLabel=`Track ${i+1} sound: ${nameOf(i)}${from}`}press2('dly'+i,x.d);press2('rev'+i,x.r);press2('mute'+i,x.m);press2('solo'+i,x.s)});
  press2('rec',recording);cursor=null;buttons();mix();save();
 }
 // changes the steps of one track, or all, keeping each point close to where it was
@@ -928,7 +979,7 @@ TRACKS.forEach((T,i)=>{
  $('pad'+i).onpointermove=e=>{if(!from||e.pointerId!==from.id)return;const dy=Math.max(0,e.clientY-from.y);ball.style.transform=`translateY(${Math.min(dy,PULL)}px)`;if(dy<PULL)return;rest();late=false;clearTrack(i)};
  $('pad'+i).onpointerup=$('pad'+i).onpointercancel=rest;
  $('pad'+i).onclick=e=>{if(late||!e.detail)pad(i);late=false};
- $('snd'+i).onchange=async e=>{st.mix[i].snd=e.target.value;needleUi();save();e.target.blur();preview(i)};
+ $('snd'+i).onclick=()=>openPick(i);
  $('len'+i).onchange=e=>{resize(+e.target.value,i);e.target.blur()};
  $('vol'+i).oninput=e=>{st.mix[i].v=+e.target.value;mix();save()};
  const setPan=v=>{st.mix[i].p=v;panUi(i);mix();save()};$('pan'+i).oninput=e=>setPan(+e.target.value);$('panv'+i).onclick=$('pan'+i).ondblclick=()=>setPan(0);
@@ -936,18 +987,18 @@ TRACKS.forEach((T,i)=>{
  let tap=-999,x0=0;$('pan'+i).onpointerdown=e=>x0=e.clientX;$('pan'+i).onpointerup=e=>{if(!isFinger(e)||Math.abs(e.clientX-x0)>8)return;if(e.timeStamp-tap<350)setTimeout(()=>setPan(0));tap=e.timeStamp};
  $('dly'+i).onclick=()=>{st.mix[i].d^=1;ui()};$('rev'+i).onclick=()=>{st.mix[i].r^=1;ui()};
  $('mute'+i).onclick=()=>{st.mix[i].m^=1;ui()};$('solo'+i).onclick=()=>{st.mix[i].s^=1;ui()}});
-document.addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
+document.addEventListener('click',e=>{if(e.detail&&!$('pick').contains(e.target))e.target.closest('button:not(.snd)')?.blur()});
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?travel(future,past):travel(past,future);return}
  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
- if(e.target.tagName==='SELECT'||e.target.type==='text')return;
+ if(e.target.tagName==='SELECT'||e.target.type==='text'||$('pick').open)return;
  if(e.key>='1'&&e.key<='8'){pad(e.key-1)}
  else if(e.key===' '&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();toggle()}
  else if(e.key.toLowerCase()==='r'){recording=!recording;ui()}});
 let later;const ro=new ResizeObserver(()=>{clearTimeout(later);later=setTimeout(()=>{size();skyArt()},S?120:0)});ro.observe($('poster'));
 takeUi();
 openLink();addEventListener('hashchange',()=>{if(openLink()){resync();ui()}});
-size();skyArt();transport();ui();fetchKit(st.kit).catch(()=>showError(true));requestAnimationFrame(draw);
+size();skyArt();transport();ui();needed().forEach(k=>fetchKit(k).catch(()=>showError(true)));requestAnimationFrame(draw);
 }
 </script>
 </body>
