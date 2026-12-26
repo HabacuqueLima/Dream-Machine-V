@@ -560,9 +560,9 @@ function tape(){
  tapeKey=needed().every(k=>buffers[k])?key:'';return tapeBuf=out;
 }
 const gate=v=>gates.forEach(x=>x.gain.setTargetAtTime(v,ctx.currentTime,.004));
-// disc position on screen: in the hand, braking, returning to place or spinning normally
+// disc position on screen: in the hand, braking, returning to place, spinning normally or resting where it stopped
 function base(){
- if(brake){const x=(performance.now()-brake.t0)/1000/BRAKE;if(x<1)return brake.p+brake.rate*BRAKE*(x-x*x/2);const end=brake.p+brake.rate*BRAKE/2;brake=null;settle(end,400)}
+ if(brake){const x=(performance.now()-brake.t0)/1000/BRAKE;if(x<1)return brake.p+brake.rate*BRAKE*(x-x*x/2);brake=null}
  return livePos();
 }
 function settle(from,ms){let off=from-livePos();off-=Math.round(off);glide={off,t0:performance.now(),ms}}
@@ -577,10 +577,11 @@ async function toggle(){
   const t=ctx.currentTime,p=posAt(t),seen=viewPos();
   if(tapeNode){const b=tape();tapeNode({mode:2,tape:b,start:(p-Math.floor(p))*b[0].length,T:BRAKE})}
   gate(0);for(const v of voices)v.stop(t+.03);
-  playing=false;basePos=0;hits=[];glide=null;brake={p:seen,rate:rate(),t0:performance.now()};
+  // the disc rests where the brake leaves it; only the next play takes it back to the start
+  playing=false;basePos=seen+rate()*BRAKE/2;hits=[];glide=null;brake={p:seen,rate:rate(),t0:performance.now()};
  }else{
   if(hand)release();press=lift=null;brush=-1;landed.clear();clearTimeout(holding);await audio();if(playing)return;
-  tapeNode?.({mode:0});brake=glide=null;gate(1);basePos=0;baseT=ctx.currentTime+.06;doneT=0;playing=true;findNext(0);tick();
+  const seen=viewPos();tapeNode?.({mode:0});brake=glide=null;gate(1);basePos=0;baseT=ctx.currentTime+.06;doneT=0;playing=true;settle(seen,260);findNext(0);tick();
  }
  transport();
 }
@@ -599,7 +600,7 @@ function scratch(xy){
  if(hand.len)tapeNode({mode:1,aim:(hand.p+hand.off)*hand.len+hand.lead});
 }
 function release(){
- const p=hand.p;hand=null;tapeNode?.({mode:0});if(ctx&&playing)gate(1);settle(p,playing?260:650);
+ const p=hand.p;hand=null;tapeNode?.({mode:0});if(!playing){basePos=p;return}if(ctx)gate(1);settle(p,260);
 }
 /* ---------- WAV recording: everything that leaves the limiter, in 16-bit stereo ---------- */
 const MAX_TAKE=600; // seconds
@@ -955,7 +956,7 @@ $('bpm').oninput=e=>setBpm(+e.target.value);
 $('swing').oninput=e=>{st.swing=+e.target.value;ui()};
 $('undo').onclick=()=>travel(past,future);$('redo').onclick=()=>travel(future,past);
 $('clear').onclick=()=>{remember();disc().t=disc().t.map(x=>none(x.length));ui()};
-$('zero').onclick=()=>{basePos=0;hits=[];if(brake)tapeNode?.({mode:0});glide=brake=null;if(playing){baseT=ctx.currentTime+.03;findNext(0);tick()}};
+$('zero').onclick=()=>{const seen=viewPos();basePos=0;hits=[];if(brake)tapeNode?.({mode:0});glide=brake=null;if(playing){baseT=ctx.currentTime+.03;findNext(0);tick()}else settle(seen,400)};
 // picking a division locks the delay to the BPM; moving the time sets it free
 Object.keys(DIVS).forEach((k,i)=>$('div'+i).onclick=()=>{if(k==='free')st.fx.ms=Math.max(40,Math.min(1500,Math.round(delayTime()*1000)));st.fx.div=k;fxUi();save()});
 $('dtime').oninput=e=>{st.fx.div='free';st.fx.ms=+e.target.value;fxUi();save()};
