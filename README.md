@@ -32,6 +32,7 @@ A turntable that is a drum sequencer. Each sound lives on its own track of the d
 | Play the sounds | keys 1 to 8 |
 | Record onto the disc | R, then 1 to 8 |
 | Scratch | drag anywhere on the spinning disc (only the rim when it is stopped) |
+| Return the disc to the start | with the disc stopped, click or tap the sun in the middle |
 | Move needle II | drag its knob, or use the position slider |
 | Clear one track | drag its numbered button downwards |
 | Center a pan | double-click its slider |
