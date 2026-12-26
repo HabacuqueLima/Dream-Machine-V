@@ -129,7 +129,7 @@ input::-webkit-slider-thumb{width:34px;height:var(--h);border-radius:0;backgroun
 <div class="pair"><label for="rtime">reverb time <b id="rtimev"></b><input id="rtime" type="range" min="0.2" max="8" step="0.1"></label><label for="rvol">reverb volume <b id="rvolv"></b><input id="rvol" type="range" min="0" max="100"></label></div></div></div>
 <p id="err" class="foot" hidden>Some sounds did not load. Reload the page.</p>
 <div id="tracks"></div>
-<details class="foot"><summary>help</summary><p>With the disc stopped, click or tap it to add or remove a point. Hold a point and drag up or down to change its strength: bigger plays louder. Drag from an empty step to paint several; on a touchscreen, hold for a moment first. The number on each track is how many steps it has per turn; different numbers make polyrhythms. Space starts and stops. While it spins, drag anywhere on the disc to brake, speed up or scratch: the rhythm keeps going behind it and comes back in place when you let go. With the disc stopped, only its rim scratches. With live record on (R), the numbered buttons or keys 1 to 8 write the point under needle I. Drag needle II along the rim to any position, or double-click its angle to type it. Its probability slider sets how often it plays the points it passes, and pitch tunes it up or down in semitones (double-click for 0). Click turns a metronome on and off. The colored dots choose which tracks each needle reads. On each track, d turns on delay, r reverb (with both on, the echoes get reverb too), m mutes and s solos it. Tap the name of a sound to choose another, from any machine: a sound taken from another machine stays when you switch machines. The pan slider under each track places it left or right; double-click it or tap its value to center it. Drag a numbered button downwards to clear its track. The division locks the delay to the BPM; moving the delay time sets it back to free. Record wav captures everything you hear until you stop it. Copy link stores the rhythm, sounds and settings in the address. Sounds marked with * are recreated by synthesis.</p></details>
+<details class="foot"><summary>help</summary><p>With the disc stopped, click or tap it to add or remove a point. Hold a point and drag up or down to change its strength: bigger plays louder. Drag from an empty step to paint several; on a touchscreen, hold for a moment first. The number on each track is how many steps it has per turn; different numbers make polyrhythms. Space starts and stops. While it spins, drag anywhere on the disc to brake, speed up or scratch: the rhythm keeps going behind it and comes back in place when you let go. With the disc stopped, only its rim scratches, and clicking the sun in the middle takes it back to the start. With live record on (R), the numbered buttons or keys 1 to 8 write the point under needle I. Drag needle II along the rim to any position, or double-click its angle to type it. Its probability slider sets how often it plays the points it passes, and pitch tunes it up or down in semitones (double-click for 0). Click turns a metronome on and off. The colored dots choose which tracks each needle reads. On each track, d turns on delay, r reverb (with both on, the echoes get reverb too), m mutes and s solos it. Tap the name of a sound to choose another, from any machine: a sound taken from another machine stays when you switch machines. The pan slider under each track places it left or right; double-click it or tap its value to center it. Drag a numbered button downwards to clear its track. The division locks the delay to the BPM; moving the delay time sets it back to free. Record wav captures everything you hear until you stop it. Copy link stores the rhythm, sounds and settings in the address. Sounds marked with * are recreated by synthesis.</p></details>
 <div class="support"><h2 style="font:500 12px/1.4 Inter,'Helvetica Neue',Arial,sans-serif;margin:0">enjoying dream machine v?</h2><p>if you enjoy this project, consider supporting its development.</p><a href="https://buymeacoffee.com/cafecanela" target="_blank" rel="noopener noreferrer">support this project</a><p>thank you for keeping independent projects alive.</p></div>
 <div id="live" class="sr" aria-live="polite"></div>
 </section>
@@ -829,6 +829,8 @@ const moveNeedle=(j,deg)=>{const v=(Math.round(deg*4)/4%360)/360;if(v===st.needl
 // while the disc spins, all of it is for scratching; points are only edited when it is stopped, and then just the rim scratches
 const spinning=()=>playing||!!brake;
 const onGrip=([x,y],touch)=>{const q=Math.hypot(x-C,y-C)/R;return(q>EDGE||spinning())&&q<(touch?1.01:1.05)};
+// the sun in the middle takes the stopped disc back to the start
+const onSun=([x,y])=>!spinning()&&!hand&&Math.hypot(x-C,y-C)<R*.19;
 const dragTo=([x,y])=>{let u=SPIN*(Math.atan2(y-C,x-C)-NEEDLE)/TAU;moveNeedle(drag,(u-Math.floor(u))*360)};
 /* Fingers and pencil. A tap toggles a point, a swipe scrolls the page, and a short hold takes over:
    on a point it changes the strength, on an empty step it starts painting. Each finger is tracked on its own,
@@ -853,6 +855,7 @@ cv.addEventListener('pointerdown',e=>{
  if(j>0){drag=j;dragId=id;mouse=null;cv.setPointerCapture(id);return}
  if(!hand&&onGrip(xy,f)){mouse=null;cv.setPointerCapture(id);cv.style.cursor='grabbing';handId=id;grab(xy).catch(()=>{});return}
  if(f){mouse=null;cursor=null;fingerDown(id,xy);return}
+ if(onSun(xy)){rewind();return}
  mouse=xy;cursor=null;lift=pick(xy);if(lift){lift.id=id;cv.setPointerCapture(id);return}const v=flip(xy);if(v!==undefined){press={v,from:xy,moved:false};cv.setPointerCapture(id)}});
 cv.addEventListener('pointermove',e=>{
  const xy=at(e),id=e.pointerId;
@@ -862,7 +865,7 @@ cv.addEventListener('pointermove',e=>{
  if(isFinger(e)){
   if(id===brush){paintTo(xy,1);return}
   const s=landed.get(id);if(s&&Math.hypot(xy[0]-s.xy[0],xy[1]-s.xy[1])>10){landed.delete(id);clearTimeout(holding)}return}
- cv.style.cursor=knobAt(xy,0)>0||onGrip(xy)?'grab':'';mouse=xy;if(!press)return;
+ cv.style.cursor=knobAt(xy,0)>0||onGrip(xy)?'grab':onSun(xy)?'pointer':'';mouse=xy;if(!press)return;
  if(Math.hypot(xy[0]-press.from[0],xy[1]-press.from[1])>band*.6)press.moved=true;
  if(press.moved)paintTo(xy,press.v)});
 for(const x of['pointerup','pointercancel'])cv.addEventListener(x,e=>{
@@ -870,7 +873,7 @@ for(const x of['pointerup','pointercancel'])cv.addEventListener(x,e=>{
  if(!isFinger(e))press=null;if(id===dragId){drag=0;dragId=-1}if(id===brush)brush=-1;
  if(lift&&id===lift.id){const l=drop();if(!l.on&&up&&disc().t[l.i][l.k]){remember();set(l.i,l.k,0)}}
  if(hand&&id===handId){handId=-1;release();cv.style.cursor=''}
- if(s){landed.delete(id);clearTimeout(holding);if(up)toggleCell(s.c)}});
+ if(s){landed.delete(id);clearTimeout(holding);if(up){if(onSun(s.xy))rewind();else toggleCell(s.c)}}});
 cv.addEventListener('pointerleave',()=>mouse=null);
 cv.addEventListener('keydown',e=>{
  const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key],row=cursor?(cursor[0]+(m?.[0]||0)+8)%8:0,n=disc().t[row].length;
@@ -956,7 +959,8 @@ $('bpm').oninput=e=>setBpm(+e.target.value);
 $('swing').oninput=e=>{st.swing=+e.target.value;ui()};
 $('undo').onclick=()=>travel(past,future);$('redo').onclick=()=>travel(future,past);
 $('clear').onclick=()=>{remember();disc().t=disc().t.map(x=>none(x.length));ui()};
-$('zero').onclick=()=>{const seen=viewPos();basePos=0;hits=[];if(brake)tapeNode?.({mode:0});glide=brake=null;if(playing){baseT=ctx.currentTime+.03;findNext(0);tick()}else settle(seen,400)};
+function rewind(){const seen=viewPos();basePos=0;hits=[];if(brake)tapeNode?.({mode:0});glide=brake=null;if(playing){baseT=ctx.currentTime+.03;findNext(0);tick()}else settle(seen,400)}
+$('zero').onclick=rewind;
 // picking a division locks the delay to the BPM; moving the time sets it free
 Object.keys(DIVS).forEach((k,i)=>$('div'+i).onclick=()=>{if(k==='free')st.fx.ms=Math.max(40,Math.min(1500,Math.round(delayTime()*1000)));st.fx.div=k;fxUi();save()});
 $('dtime').oninput=e=>{st.fx.div='free';st.fx.ms=+e.target.value;fxUi();save()};
