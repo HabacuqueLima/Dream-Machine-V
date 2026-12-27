@@ -129,7 +129,7 @@ input::-webkit-slider-thumb{width:34px;height:var(--h);border-radius:0;backgroun
 <div class="pair"><label for="rtime">reverb time <b id="rtimev"></b><input id="rtime" type="range" min="0.2" max="8" step="0.1"></label><label for="rvol">reverb volume <b id="rvolv"></b><input id="rvol" type="range" min="0" max="100"></label></div></div></div>
 <p id="err" class="foot" hidden>Some sounds did not load. Reload the page.</p>
 <div id="tracks"></div>
-<details class="foot"><summary>help</summary><p>With the disc stopped, click or tap it to add or remove a point. Hold a point and drag up or down to change its strength: bigger plays louder. Drag from an empty step to paint several; on a touchscreen, hold for a moment first. The number on each track is how many steps it has per turn; different numbers make polyrhythms. Space starts and stops. While it spins, drag anywhere on the disc to brake, speed up or scratch: the rhythm keeps going behind it and comes back in place when you let go. With the disc stopped, only its rim scratches, and clicking the sun in the middle takes it back to the start. With live record on (R), the numbered buttons or keys 1 to 8 write the point under needle I. Drag needle II along the rim to any position, or double-click its angle to type it. Its probability slider sets how often it plays the points it passes, and pitch tunes it up or down in semitones (double-click for 0). Click turns a metronome on and off. The colored dots choose which tracks each needle reads. On each track, d turns on delay, r reverb (with both on, the echoes get reverb too), m mutes and s solos it. Tap the name of a sound to choose another, from any machine: a sound taken from another machine stays when you switch machines. The pan slider under each track places it left or right; double-click it or tap its value to center it. Drag a numbered button downwards to clear its track. The division locks the delay to the BPM; moving the delay time sets it back to free. Record wav captures everything you hear until you stop it. Copy link stores the rhythm, sounds and settings in the address. Sounds marked with * are recreated by synthesis.</p></details>
+<details class="foot"><summary>help</summary><p>With the disc stopped, click or tap it to add or remove a point. Hold a point and drag up or down to change its strength: bigger plays louder. Drag from an empty step to paint several; on a touchscreen, hold for a moment first. The number on each track is how many steps it has per turn; different numbers make polyrhythms. Space starts and stops. While it spins, drag anywhere on the disc to brake, speed up or scratch: the rhythm keeps going behind it and comes back in place when you let go. With the disc stopped, only its rim scratches, and clicking the sun in the middle takes it back to the start. With live record on (R), the numbered buttons or keys 1 to 8 write the point under needle I. Drag needle II along the rim to any position, or double-click its angle to type it. Its probability slider sets how often it plays the points it passes, and pitch tunes it up or down in semitones. Click turns a metronome on and off. The colored dots choose which tracks each needle reads. On each track, d turns on delay, r reverb (with both on, the echoes get reverb too), m mutes and s solos it. Tap the name of a sound to choose another, from any machine: a sound taken from another machine stays when you switch machines. The pan slider under each track places it left or right; tap its value to center it. Double-click any slider to return it to its default value. Drag a numbered button downwards to clear its track. The division locks the delay to the BPM; moving the delay time sets it back to free. Record wav captures everything you hear until you stop it. Copy link stores the rhythm, sounds and settings in the address. Sounds marked with * are recreated by synthesis.</p></details>
 <div class="support"><h2 style="font:500 12px/1.4 Inter,'Helvetica Neue',Arial,sans-serif;margin:0">enjoying dream machine v?</h2><p>if you enjoy this project, consider supporting its development.</p><a href="https://buymeacoffee.com/cafecanela" target="_blank" rel="noopener noreferrer">support this project</a><p>thank you for keeping independent projects alive.</p></div>
 <div id="live" class="sr" aria-live="polite"></div>
 </section>
@@ -383,7 +383,8 @@ const fresh=({at,on,prob,pitch})=>({at,on,vol:100,reads:Array(8).fill(1),...(pro
 // playing speed for a pitch given in semitones
 const speedOf=semis=>2**((semis||0)/12);
 const blank=()=>({steps:32,t:TRACKS.map(()=>none(32))});
-let st={kit:'tr-707',fx:dry(),bpm:108,swing:0,disc:blank(),needles:NEEDLES.map(fresh),mix:TRACKS.map(T=>({v:T.vol,p:0,m:0,s:0,snd:T.sound}))};
+const initial=()=>({kit:'tr-707',fx:dry(),bpm:108,swing:0,disc:blank(),needles:NEEDLES.map(fresh),mix:TRACKS.map(T=>({v:T.vol,p:0,m:0,s:0,snd:T.sound}))});
+let st=initial();
 const valid=s=>s&&s.bpm>=40&&s.bpm<=220&&s.swing>=0&&s.swing<=60&&s.disc&&STEP_CHOICES.includes(s.disc.steps)&&s.disc.t?.length===8&&s.disc.t.every(x=>x.length>=MIN_STEPS&&x.length<=MAX_STEPS)&&s.mix?.length===8&&s.mix.every(x=>typeof x.snd==='string')&&Object.hasOwn(KITS,s.kit)&&Array.isArray(s.needles)&&s.needles.every(n=>n.at>=0&&n.at<1);
 // also accepts the old format, with four discs: keeps the one that was open
 const RENAMED={BassDrum1:'bd',BassDrum2:'bd2',Snare1:'sd',Snare2:'sd2',LowTom:'lt',MedTom:'mt',HiTom:'ht',RimShot:'rs',CowBell:'cb',HandClap:'cp',Tamb:'tb',HhC:'ch',HhO:'oh',Crash:'cr',Ride:'rd'};
@@ -883,7 +884,7 @@ cv.addEventListener('keydown',e=>{
 
 /* ---------- Panel ---------- */
 const readRow=j=>`<div class="line" style="border:0;padding:0" role="group" aria-label="Tracks that needle ${ROMAN[j]} reads"><span><span class="caps">${ROMAN[j]}</span> reads</span><div class="set reads">${TRACKS.map((T,i)=>`<button id="read${j}-${i}" style="--c:${T.color}"></button>`).join('')}</div></div>`;
-$('needles').innerHTML=`<div class="line"><span>needle</span><div class="set">${NEEDLES.map((N,j)=>`<button id="needle${j}" class="caps" aria-label="Needle ${ROMAN[j]}">${ROMAN[j]}</button>`).join('')}</div></div>`+NEEDLES.map((N,j)=>j?`${readRow(j)}<div class="pair"><label for="at${j}">position <b id="atv${j}" class="deg" tabindex="0" title="Double-click to type the angle"></b><input id="at${j}" type="range" min="0" max="359.75" step="0.25"></label><label for="nvol${j}">volume <b id="nvolv${j}"></b><input id="nvol${j}" aria-label="Needle ${ROMAN[j]} volume" type="range" min="0" max="100"></label><label for="prob${j}">probability <b id="probv${j}"></b><input id="prob${j}" aria-label="Needle ${ROMAN[j]} probability" type="range" min="0" max="100" step="5"></label><label for="pitch${j}">pitch <b id="pitchv${j}"></b><input id="pitch${j}" aria-label="Needle ${ROMAN[j]} pitch in semitones" type="range" min="-12" max="12" title="Double-click to return to 0"></label></div>`:readRow(j)).join('');
+$('needles').innerHTML=`<div class="line"><span>needle</span><div class="set">${NEEDLES.map((N,j)=>`<button id="needle${j}" class="caps" aria-label="Needle ${ROMAN[j]}">${ROMAN[j]}</button>`).join('')}</div></div>`+NEEDLES.map((N,j)=>j?`${readRow(j)}<div class="pair"><label for="at${j}">position <b id="atv${j}" class="deg" tabindex="0" title="Double-click to type the angle"></b><input id="at${j}" type="range" min="0" max="359.75" step="0.25"></label><label for="nvol${j}">volume <b id="nvolv${j}"></b><input id="nvol${j}" aria-label="Needle ${ROMAN[j]} volume" type="range" min="0" max="100"></label><label for="prob${j}">probability <b id="probv${j}"></b><input id="prob${j}" aria-label="Needle ${ROMAN[j]} probability" type="range" min="0" max="100" step="5"></label><label for="pitch${j}">pitch <b id="pitchv${j}"></b><input id="pitch${j}" aria-label="Needle ${ROMAN[j]} pitch in semitones" type="range" min="-12" max="12"></label></div>`:readRow(j)).join('');
 $('steps').innerHTML=STEP_CHOICES.map(n=>`<button id="steps${n}">${n}</button>`).join('');
 $('kit').innerHTML=['recordings','synthesis'].map((g,i)=>`<optgroup label="${g}">${Object.entries(KITS).filter(([,x])=>!!x.synth===!!i).map(([k,x])=>`<option value="${k}">${x.name}</option>`).join('')}</optgroup>`).join('');
 const lengths=Array.from({length:MAX_STEPS-MIN_STEPS+1},(_,k)=>`<option>${k+MIN_STEPS}</option>`).join('');
@@ -972,8 +973,7 @@ $('share').onclick=share;
 $('wav').onclick=()=>take?stopTake():pending?saveTake():startTake().catch(()=>{take=null;takeUi();note('Could not record in this browser.')});
 $('toss').onclick=()=>{pending=null;note('');takeUi()};
 st.needles.forEach((_,j)=>{$('needle'+j).onclick=()=>{st.needles[j].on^=1;ui()};TRACKS.forEach((_,i)=>$(`read${j}-${i}`).onclick=()=>{st.needles[j].reads[i]^=1;ui()});if(!j)return;$('prob'+j).oninput=e=>{st.needles[j].prob=+e.target.value;needleUi();save()};angleEdit(j);
- const setPitch=v=>{st.needles[j].pitch=v;needleUi();save()},q=$('pitch'+j);q.oninput=e=>setPitch(+e.target.value);q.ondblclick=()=>setPitch(0);
- let tap=-999,x0=0;q.onpointerdown=e=>x0=e.clientX;q.onpointerup=e=>{if(!isFinger(e)||Math.abs(e.clientX-x0)>8)return;if(e.timeStamp-tap<350)setTimeout(()=>setPitch(0));tap=e.timeStamp};
+ $('pitch'+j).oninput=e=>{st.needles[j].pitch=+e.target.value;needleUi();save()};
  $('at'+j).oninput=e=>moveNeedle(j,+e.target.value);$('nvol'+j).oninput=e=>{st.needles[j].vol=+e.target.value;needleUi();save()}});
 STEP_CHOICES.forEach(n=>$('steps'+n).onclick=()=>resize(n));
 TRACKS.forEach((T,i)=>{
@@ -987,11 +987,23 @@ TRACKS.forEach((T,i)=>{
  $('snd'+i).onclick=()=>openPick(i);
  $('len'+i).onchange=e=>{resize(+e.target.value,i);e.target.blur()};
  $('vol'+i).oninput=e=>{st.mix[i].v=+e.target.value;mix();save()};
- const setPan=v=>{st.mix[i].p=v;panUi(i);mix();save()};$('pan'+i).oninput=e=>setPan(+e.target.value);$('panv'+i).onclick=$('pan'+i).ondblclick=()=>setPan(0);
- // touchscreens do not always report a double click on a slider, so two quick taps are counted here
- let tap=-999,x0=0;$('pan'+i).onpointerdown=e=>x0=e.clientX;$('pan'+i).onpointerup=e=>{if(!isFinger(e)||Math.abs(e.clientX-x0)>8)return;if(e.timeStamp-tap<350)setTimeout(()=>setPan(0));tap=e.timeStamp};
+ const setPan=v=>{st.mix[i].p=v;panUi(i);mix();save()};$('pan'+i).oninput=e=>setPan(+e.target.value);$('panv'+i).onclick=()=>setPan(0);
  $('dly'+i).onclick=()=>{st.mix[i].d^=1;ui()};$('rev'+i).onclick=()=>{st.mix[i].r^=1;ui()};
  $('mute'+i).onclick=()=>{st.mix[i].m^=1;ui()};$('solo'+i).onclick=()=>{st.mix[i].s^=1;ui()}});
+// a double click takes any slider back to the value it has in a new rhythm
+function resettable(id,v,reset){
+ const q=$(id),go=()=>{if(q.disabled)return;if(reset)return reset();q.value=v;q.dispatchEvent(new Event('input'))};
+ q.title='Double-click to reset';q.ondblclick=go;
+ // touchscreens do not always report a double click on a slider, so two quick taps in the same place are counted here
+ let tap=-999,tapX=0,x0=0;q.onpointerdown=e=>x0=e.clientX;
+ q.onpointerup=e=>{if(!isFinger(e))return;if(Math.abs(e.clientX-x0)>8){tap=-999;return}if(e.timeStamp-tap<350&&Math.abs(e.clientX-tapX)<30)setTimeout(go);tap=e.timeStamp;tapX=e.clientX};
+}
+{const D=initial();
+ resettable('bpm',D.bpm);resettable('swing',D.swing);resettable('rtime',D.fx.rev);resettable('dvol',D.fx.dv);resettable('rvol',D.fx.rv);
+ // the default delay time is a division locked to the BPM, not a number of ms
+ resettable('dtime',0,()=>{st.fx.div=D.fx.div;st.fx.ms=D.fx.ms;fxUi();save()});
+ D.needles.forEach((N,j)=>{if(!j)return;resettable('at'+j,N.at*360);resettable('nvol'+j,N.vol);resettable('prob'+j,N.prob);resettable('pitch'+j,N.pitch)});
+ D.mix.forEach((x,i)=>{resettable('vol'+i,x.v);resettable('pan'+i,x.p)})}
 document.addEventListener('click',e=>{if(e.detail&&!$('pick').contains(e.target))e.target.closest('button:not(.snd)')?.blur()});
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?travel(future,past):travel(past,future);return}

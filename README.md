@@ -35,7 +35,7 @@ A turntable that is a drum sequencer. Each sound lives on its own track of the d
 | Return the disc to the start | with the disc stopped, click or tap the sun in the middle |
 | Move needle II | drag its knob, or use the position slider |
 | Clear one track | drag its numbered button downwards |
-| Center a pan | double-click its slider |
+| Reset a slider to its default | double-click it (or double-tap) |
 | Undo and redo | Ctrl+Z and Ctrl+Shift+Z |
 
 Your rhythm is saved in the browser. "Copy link" makes an address that opens the same rhythm on another device.
