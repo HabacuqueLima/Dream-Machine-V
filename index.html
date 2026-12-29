@@ -800,11 +800,14 @@ function draw(){
  // a single line marks the start of the pattern
  {const a=angle(0,p,0);g.strokeStyle=cream;g.globalAlpha=.7;g.lineWidth=1.3;g.beginPath();g.moveTo(C+Math.cos(a)*R*HOLE,C+Math.sin(a)*R*HOLE);g.lineTo(C+Math.cos(a)*R*.985,C+Math.sin(a)*R*.985);g.stroke();g.globalAlpha=1}
  const hov=spinning()||hand?null:mouse?cellAt(mouse[0],mouse[1],p):cursor&&document.activeElement===cv?cursor:null;
+ const over=tool&&mouse&&!hand?beatAt(mouse[0],mouse[1],p):null;
  TRACKS.forEach((T,i)=>{
   const x_=d.t[i],v_=flat(x_),n=v_.length,per=n%BEATS_PER_TURN?n>12?n:1:n/BEATS_PER_TURN,r=rad(i),quiet=st.mix[i].m||(solo&&!st.mix[i].s),f=Math.max(0,1-(now-flash[i])/.25);
   // each beat sizes its points by its own split
   const sizeFor=count=>Math.min(band*.42,r*Math.PI/count*.84);
   if(f>0&&f<=1){g.globalAlpha=f*.45;g.globalCompositeOperation='screen';ring(g,r,band*.5,T.color);g.globalCompositeOperation='source-over';g.globalAlpha=1}
+  if(picked?.i===i)segment(i,picked.b,p,1);
+  if(over?.i===i&&!(picked?.i===i&&picked.b===over.b))segment(i,over.b,p,.5);
   for(let k=0;k<n;k++){
    const a=angle(k,p,i),x=C+Math.cos(a)*r,y=C+Math.sin(a)*r;
    const[beat_,sub]=isBeats(x_)?place(x_,k):[0,k%per],dot=sizeFor(isBeats(x_)?x_[beat_].length*BEATS_PER_TURN:n),weak=sub!==0;
@@ -837,7 +840,9 @@ function arm(now,j){
 
 /* ---------- Editing on the disc ---------- */
 /* The bar: "hit" adds and removes points; a number splits the beat that is tapped */
-let tool=0,picked={i:0,b:0},tapping=null;
+let tool=0,picked=null,tapping=null;
+// a quarter starts just before its first point, so that the frame holds that point whole
+const LEAD=1/64;
 const beatOf=(i,k)=>{const x=disc().t[i];return isBeats(x)?place(x,k)[0]:Math.floor(k*BEATS_PER_TURN/x.length)};
 // hits move to the nearest new step and keep their strength
 function splitCell(c,n){const o=none(n);c.forEach((v,k)=>{if(v){const j=Math.min(n-1,Math.round(k*n/c.length));o[j]=Math.max(o[j],v)}});return o}
@@ -850,10 +855,18 @@ function splitBeat(i,b,n){
 // the track and beat under a point of the disc
 function beatAt(x,y,p){
  const c=cellAt(x,y,p);if(!c)return null;const u=p-SPIN*(Math.atan2(y-C,x-C)-NEEDLE)/TAU;
- return{i:c[0],b:Math.floor((u-Math.floor(u))*BEATS_PER_TURN)%BEATS_PER_TURN};
+ return{i:c[0],b:Math.floor((u+LEAD-Math.floor(u+LEAD))*BEATS_PER_TURN)%BEATS_PER_TURN};
+}
+// the quarter of one track where a split applies
+function segment(i,b,p,alpha){
+ if(!isBeats(disc().t[i]))return;
+ const from=NEEDLE+SPIN*(p-(b/BEATS_PER_TURN-LEAD))*TAU,to=from-SPIN*TAU/BEATS_PER_TURN,r=rad(i),out=r+band*.48,inn=r-band*.48;
+ g.beginPath();g.arc(C,C,out,from,to,SPIN>0);g.arc(C,C,inn,to,from,SPIN<0);g.closePath();
+ g.globalAlpha=alpha*.2;g.fillStyle='#fff3d8';g.fill();g.globalAlpha=alpha;g.lineJoin='round';
+ g.strokeStyle='#0d0c16';g.lineWidth=4;g.stroke();g.strokeStyle='#fff3d8';g.lineWidth=1.8;g.stroke();g.globalAlpha=1;
 }
 /* The bar always shows a number: the split chosen, or, in hit mode, how the last beat touched is split */
-function lights(){const x=disc().t[picked.i],n=isBeats(x)?x[picked.b].length:0;[0,...DIVISIONS].forEach(k=>{press2('tool'+k,k===tool);$('tool'+k).classList.toggle('lit',!tool&&k===n)})}
+function lights(){const{i,b}=picked||{i:0,b:0},x=disc().t[i],n=isBeats(x)?x[b].length:0;[0,...DIVISIONS].forEach(k=>{press2('tool'+k,k===tool);$('tool'+k).classList.toggle('lit',!tool&&k===n)})}
 function set(i,k,v){
  const x=disc().t[i];picked={i,b:beatOf(i,k)};lights();if(valueAt(x,k)===v)return;setValue(x,k,v);save();buttons();
  $('live').textContent=`${nameOf(i)}, step ${k+1}: ${say(v)}`;
