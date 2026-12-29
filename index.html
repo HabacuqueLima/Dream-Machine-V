@@ -30,10 +30,16 @@ button{min-height:var(--h)}
 #panel{--h:26px}
 button:disabled,input:disabled{opacity:.3;cursor:default}
 :focus-visible{outline:1.5px solid var(--blue);outline-offset:2px}
-#play,#rec{position:absolute;bottom:0;width:15.5%;aspect-ratio:1;display:grid;place-items:center;color:var(--paper)}
-#play{left:0}#rec{right:0}
-#play svg,#rec svg{width:38%;fill:currentColor;overflow:visible}
+#bar{position:relative;background:#0d0c16;color:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px max(8px,calc(50vw - 560px));font-size:13px}
+#bar>button{width:52px;height:52px;display:grid;place-items:center;flex:none}
+#bar svg{width:22px;fill:currentColor;overflow:visible}
 #rec circle{fill:none;stroke:currentColor;stroke-width:1.2}#rec[aria-pressed=true] circle{fill:var(--red);stroke:var(--red)}
+#tools{display:flex;align-items:center;gap:2px}
+#tools span{display:none;padding:0 8px 0 18px;opacity:.65}
+#tools button{width:34px;height:44px;font-variant-numeric:tabular-nums}
+#tools button[aria-pressed=true]{background:linear-gradient(#ff8a2c,#e0341c);color:#fff3d8;font-weight:500}
+#tools .lit{color:#ffa04a;font-weight:500;box-shadow:inset 0 -3px #ff8a2c}
+@media(min-width:640px){#tools span{display:block}#tools button{width:44px}}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 label b{float:right;font-weight:500;font-variant-numeric:tabular-nums}
 .big{border-top:1px solid var(--hair);padding-top:6px}
@@ -108,10 +114,11 @@ input::-webkit-slider-thumb{width:34px;height:var(--h);border-radius:0;backgroun
 <body>
 <main>
 <div id="poster"><canvas id="sky" aria-hidden="true"></canvas><div id="deck">
-<canvas id="disc" tabindex="0" role="application" aria-label="Disc with 8 tracks. Use the arrow keys to choose track and step, Enter to toggle a point, and plus or minus for its strength."></canvas>
-<button id="play" aria-label="Play"></button>
-<button id="rec" aria-pressed="false" aria-label="Live record" title="Live record (R)"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.4"/></svg></button>
-</div></div>
+<canvas id="disc" tabindex="0" role="application" aria-label="Disc with 8 tracks. Use the arrow keys to choose track and step, Enter to toggle a point, and plus or minus for its strength, and square brackets to change how the beat is split."></canvas>
+</div>
+<div id="bar"><button id="play" aria-label="Play"></button>
+<div id="tools" role="group" aria-label="What a tap does"></div>
+<button id="rec" aria-pressed="false" aria-label="Live record" title="Live record (R)"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.4"/></svg></button></div></div>
 <section id="panel">
 <header><h1>Dream Machine V</h1><select id="kit" aria-label="Drum machine" title="Switch drum machine"></select></header>
 <div class="col"><div class="pair big">
@@ -129,7 +136,7 @@ input::-webkit-slider-thumb{width:34px;height:var(--h);border-radius:0;backgroun
 <div class="pair"><label for="rtime">reverb time <b id="rtimev"></b><input id="rtime" type="range" min="0.2" max="8" step="0.1"></label><label for="rvol">reverb volume <b id="rvolv"></b><input id="rvol" type="range" min="0" max="100"></label></div></div></div>
 <p id="err" class="foot" hidden>Some sounds did not load. Reload the page.</p>
 <div id="tracks"></div>
-<details class="foot"><summary>help</summary><p>With the disc stopped, click or tap it to add or remove a point. Hold a point and drag up or down to change its strength: bigger plays louder. Drag from an empty step to paint several; on a touchscreen, hold for a moment first. The number on each track is how many steps it has per turn; different numbers make polyrhythms. Space starts and stops. While it spins, drag anywhere on the disc to brake, speed up or scratch: the rhythm keeps going behind it and comes back in place when you let go. With the disc stopped, only its rim scratches, and clicking the sun in the middle takes it back to the start. With live record on (R), the numbered buttons or keys 1 to 8 write the point under needle I. Drag needle II along the rim to any position, or double-click its angle to type it. Its probability slider sets how often it plays the points it passes, and pitch tunes it up or down in semitones. Click turns a metronome on and off. The colored dots choose which tracks each needle reads. On each track, d turns on delay, r reverb (with both on, the echoes get reverb too), m mutes and s solos it. Tap the name of a sound to choose another, from any machine: a sound taken from another machine stays when you switch machines. The pan slider under each track places it left or right; tap its value to center it. Double-click any slider to return it to its default value. Drag a numbered button downwards to clear its track. The division locks the delay to the BPM; moving the delay time sets it back to free. Record wav captures everything you hear until you stop it. Copy link stores the rhythm, sounds and settings in the address. Sounds marked with * are recreated by synthesis.</p></details>
+<details class="foot"><summary>help</summary><p>Under the disc, hit adds and removes points; choose a number and tap a beat to split that beat alone, even while playing (keys [ and ] split the beat under the cursor). With the disc stopped, click or tap it to add or remove a point. Hold a point and drag up or down to change its strength: bigger plays louder. Drag from an empty step to paint several; on a touchscreen, hold for a moment first. The number on each track is how many steps it has per turn; different numbers make polyrhythms. Space starts and stops. While it spins, drag anywhere on the disc to brake, speed up or scratch: the rhythm keeps going behind it and comes back in place when you let go. With the disc stopped, only its rim scratches, and clicking the sun in the middle takes it back to the start. With live record on (R), the numbered buttons or keys 1 to 8 write the point under needle I. Drag needle II along the rim to any position, or double-click its angle to type it. Its probability slider sets how often it plays the points it passes, and pitch tunes it up or down in semitones. Click turns a metronome on and off. The colored dots choose which tracks each needle reads. On each track, d turns on delay, r reverb (with both on, the echoes get reverb too), m mutes and s solos it. Tap the name of a sound to choose another, from any machine: a sound taken from another machine stays when you switch machines. The pan slider under each track places it left or right; tap its value to center it. Double-click any slider to return it to its default value. Drag a numbered button downwards to clear its track. The division locks the delay to the BPM; moving the delay time sets it back to free. Record wav captures everything you hear until you stop it. Copy link stores the rhythm, sounds and settings in the address. Sounds marked with * are recreated by synthesis.</p></details>
 <div class="support"><h2 style="font:500 12px/1.4 Inter,'Helvetica Neue',Arial,sans-serif;margin:0">enjoying dream machine v?</h2><p>if you enjoy this project, consider supporting its development.</p><a href="https://buymeacoffee.com/cafecanela" target="_blank" rel="noopener noreferrer">support this project</a><p>thank you for keeping independent projects alive.</p></div>
 <div id="live" class="sr" aria-live="polite"></div>
 </section>
@@ -144,6 +151,18 @@ const ROMAN=['I','II'];
 /* Needles: at = distance from needle I, in turns. Add lines here for more needles. */
 const NEEDLES=[{at:0,on:1,bar:'#ffd9a0',edge:'#0d0c16'},{at:.5,on:0,prob:100,pitch:0,bar:'#cfe0f5',edge:'#0d0c16'}];
 const none=n=>Array(n).fill(0);
+/* A track is a list per beat, t[i][beat]=[strengths]. A length that does not divide that way (5, 7, 10...)
+   is a polyrhythm: one flat list of equal steps around the turn. */
+const DIVISIONS=[1,2,3,4,6,8]; // steps a beat can be split into
+const isBeats=x=>Array.isArray(x[0]), flat=x=>isBeats(x)?x.flat():x, lengthOf=x=>isBeats(x)?x.reduce((a,b)=>a+b.length,0):x.length;
+const shape=v=>{const c=v.length/BEATS_PER_TURN;return DIVISIONS.includes(c)?Array.from({length:BEATS_PER_TURN},(_,b)=>v.slice(b*c,(b+1)*c)):v};
+const silent=x=>isBeats(x)?x.map(b=>none(b.length)):none(x.length);
+// the steps of the whole track, or 0 when its beats are split differently
+const stepsOf=x=>!isBeats(x)?x.length:x.every(b=>b.length===x[0].length)?x[0].length*BEATS_PER_TURN:0;
+// beat and place inside it of step k
+const place=(x,k)=>{let b=0;while(k>=x[b].length)k-=x[b++].length;return[b,k]};
+const valueAt=(x,k)=>{if(!isBeats(x))return x[k];const[b,j]=place(x,k);return x[b][j]};
+const setValue=(x,k,v)=>{if(!isBeats(x))x[k]=v;else{const[b,j]=place(x,k);x[b][j]=v}};
 
 /* ---------- Drum machines, in sounds/<folder>/ ----------
    sounds: sound role: [file, name]. Roles are shared by all machines, so the kick track is still a kick after switching.
@@ -382,10 +401,10 @@ const dry=()=>({div:'1/8.',ms:400,rev:1.8,dv:50,rv:50});
 const fresh=({at,on,prob,pitch})=>({at,on,vol:100,reads:Array(8).fill(1),...(prob!==undefined&&{prob,pitch})});
 // playing speed for a pitch given in semitones
 const speedOf=semis=>2**((semis||0)/12);
-const blank=()=>({steps:32,t:TRACKS.map(()=>none(32))});
+const blank=()=>({steps:32,t:TRACKS.map(()=>shape(none(32)))});
 const initial=()=>({kit:'tr-707',fx:dry(),bpm:108,swing:0,disc:blank(),needles:NEEDLES.map(fresh),mix:TRACKS.map(T=>({v:T.vol,p:0,m:0,s:0,snd:T.sound}))});
 let st=initial();
-const valid=s=>s&&s.bpm>=40&&s.bpm<=220&&s.swing>=0&&s.swing<=60&&s.disc&&STEP_CHOICES.includes(s.disc.steps)&&s.disc.t?.length===8&&s.disc.t.every(x=>x.length>=MIN_STEPS&&x.length<=MAX_STEPS)&&s.mix?.length===8&&s.mix.every(x=>typeof x.snd==='string')&&Object.hasOwn(KITS,s.kit)&&Array.isArray(s.needles)&&s.needles.every(n=>n.at>=0&&n.at<1);
+const valid=s=>s&&s.bpm>=40&&s.bpm<=220&&s.swing>=0&&s.swing<=60&&s.disc&&STEP_CHOICES.includes(s.disc.steps)&&s.disc.t?.length===8&&s.disc.t.every(x=>Array.isArray(x)&&(isBeats(x)?x.length===BEATS_PER_TURN&&x.every(b=>Array.isArray(b)&&DIVISIONS.includes(b.length)):x.length>=MIN_STEPS&&x.length<=MAX_STEPS))&&s.mix?.length===8&&s.mix.every(x=>typeof x.snd==='string')&&Object.hasOwn(KITS,s.kit)&&Array.isArray(s.needles)&&s.needles.every(n=>n.at>=0&&n.at<1);
 // also accepts the old format, with four discs: keeps the one that was open
 const RENAMED={BassDrum1:'bd',BassDrum2:'bd2',Snare1:'sd',Snare2:'sd2',LowTom:'lt',MedTom:'mt',HiTom:'ht',RimShot:'rs',CowBell:'cb',HandClap:'cp',Tamb:'tb',HhC:'ch',HhO:'oh',Crash:'cr',Ride:'rd'};
 function restore(s){
@@ -393,7 +412,7 @@ function restore(s){
  if(s?.discs)s={kit:s.kit,fx:s.fx,bpm:s.bpm,swing:s.swing,mix:s.mix,disc:{steps:s.discs[s.cur]?.steps,t:s.discs[s.cur]?.t},needles:st.needles};
  if(!valid(s))return false;
  s.needles=NEEDLES.map((N,j)=>({...fresh(N),...s.needles[j]}));
- s.disc.t=s.disc.t.map(x=>x.map(v=>v?level(+v||1):0));for(const x of[...s.mix.map(x=>[x,'v']),...s.needles.map(x=>[x,'vol'])])x[0][x[1]]=Math.max(0,Math.min(100,x[0][x[1]]));
+ {const fix=v=>v?level(+v||1):0;s.disc.t=s.disc.t.map(x=>isBeats(x)?x.map(b=>b.map(fix)):shape(x.map(fix)))}for(const x of[...s.mix.map(x=>[x,'v']),...s.needles.map(x=>[x,'vol'])])x[0][x[1]]=Math.max(0,Math.min(100,x[0][x[1]]));
  s.needles.forEach(N=>{if('prob' in N){const v=Math.round(+N.prob);N.prob=v>=0&&v<=100?v:100;N.pitch=Math.max(-12,Math.min(12,Math.round(+N.pitch||0)))}});
  s.mix.forEach(x=>{if(x.from&&!(Object.hasOwn(KITS,x.from)&&Object.hasOwn(KITS[x.from].sounds,x.snd)))delete x.from});
  s.mix.forEach(x=>x.p=Math.max(-100,Math.min(100,Math.round((+x.p||0)/5)*5)));
@@ -401,7 +420,7 @@ function restore(s){
 }
 for(const k of[KEY,OLD])try{if(restore(JSON.parse(localStorage.getItem(k))))break}catch{}
 // an empty disc always starts with 32 steps; a saved rhythm keeps its own
-if(!st.disc.t.some(x=>x.some(Boolean)))st.disc=blank();
+if(st.disc.t.every(x=>stepsOf(x)&&!flat(x).some(Boolean)))st.disc=blank();
 // A track follows the current machine, or keeps a sound taken from another one (mix[i].from)
 const srcOf=i=>st.mix[i].from||st.kit;
 // the sound it plays; without "from", the original choice stays in mix[i].snd and is matched to the machine
@@ -423,8 +442,12 @@ let ctx,master,lim,tapeReady,echo,echoWet,wIn,wet,sends=[],room=null,roomFor=0,d
 let hits=[];const flash=Array(8).fill(-9),tips=NEEDLES.map(()=>Array(8).fill(-9)),lastHit={},skip=new Set();
 const rate=()=>st.bpm/60/BEATS_PER_TURN;
 const posAt=t=>playing?basePos+Math.max(0,t-baseT)*rate():basePos;
-// each track splits the turn into its own number of steps; swing only applies to even counts
-const stepPos=(n,i)=>{const s=disc().t[i].length;return(n+(n&1&&s%2===0?st.swing/100:0))/s};
+// where step n of track i sits, in turns. Swing only applies to even divisions: of the beat, or of the turn in a polyrhythm
+const at=(k,n)=>(k+(k&1&&n%2===0?st.swing/100:0))/n; // where step k sits inside n equal steps
+const stepPos=(n,i)=>{
+ const x=disc().t[i];if(!isBeats(x))return(n+(n&1&&x.length%2===0?st.swing/100:0))/x.length;
+ const len=lengthOf(x),turn=Math.floor(n/len),[b,k]=place(x,n-turn*len);return turn+(b+at(k,x[b].length))/BEATS_PER_TURN;
+};
 const heardT=()=>ctx?ctx.currentTime-(ctx.outputLatency||0):0; // what is being heard right now
 const livePos=()=>posAt(heardT());
 function audio(){
@@ -484,8 +507,8 @@ function hit(i,t,vol,force=1,pitch=0){
 let clicking=false,beat=0;
 function tock(t,b){const [f,level]=b%4===0?[1760,.5]:[990,.16],o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.06)}
 // nextN[j][i]: next step of track i to reach needle j (can be negative before the first turn)
-function findNext(p){beat=Math.ceil(p*4-1e-6);nextN=st.needles.map(({at})=>{return disc().t.map((x,i)=>{let n=Math.floor((p-at)*x.length)-2;while(stepPos(n,i)+at<p-1e-7)n++;return n})});skip.clear()}
-const wrap=(n,i)=>{const s=disc().t[i].length;return(n%s+s)%s};
+function findNext(p){beat=Math.ceil(p*4-1e-6);nextN=st.needles.map(({at:offset})=>{return disc().t.map((x,i)=>{let n=(Math.floor(p-offset)-1)*lengthOf(x);while(stepPos(n,i)+offset<p-1e-7)n++;return n})});skip.clear()}
+const wrap=(n,i)=>{const s=lengthOf(disc().t[i]);return(n%s+s)%s};
 function resync(){if(playing)findNext(posAt(Math.max(doneT,ctx.currentTime))+1e-6)}
 function rebase(change){if(playing){const t=ctx.currentTime;basePos=posAt(t);baseT=Math.max(t,baseT)}change()}
 function tick(){
@@ -494,7 +517,7 @@ function tick(){
  const due=[];
  st.needles.forEach((N,j)=>disc().t.forEach((x,i)=>{for(;;){
   const n=nextN[j][i],t=baseT+(stepPos(n,i)+N.at-basePos)/rate();if(t>=end)break;nextN[j][i]++;
-  const v=x[wrap(n,i)];if(v&&N.on&&N.vol&&N.reads[i]&&t>now-.02&&!skip.delete(j+':'+i+':'+n)&&Math.random()*100<(N.prob??100))due.push([Math.max(t,now),i,j,N.vol*v]);
+  const v=valueAt(x,wrap(n,i));if(v&&N.on&&N.vol&&N.reads[i]&&t>now-.02&&!skip.delete(j+':'+i+':'+n)&&Math.random()*100<(N.prob??100))due.push([Math.max(t,now),i,j,N.vol*v]);
  }}));
  for(;;){const t=baseT+(beat/4-basePos)/rate();if(t>=end)break;if(clicking&&t>now-.02)tock(Math.max(t,now),beat);beat++}
  due.sort((a,b)=>a[0]-b[0]);
@@ -547,7 +570,7 @@ function tape(){
  const key=JSON.stringify(st);if(key===tapeKey&&tapeBuf)return tapeBuf;
  const sr=ctx.sampleRate,len=Math.round(sr/rate()),out=[0,1,2,3,4,5,6,7].map(()=>new Float32Array(len)),solo=st.mix.some(x=>x.s),ev=[];
  st.needles.forEach(N=>{if(N.on&&N.vol)disc().t.forEach((x,i)=>{const m=st.mix[i];if(!N.reads[i]||m.m||(solo&&!m.s)||!m.v)return;
-  x.forEach((v,k)=>{if(v&&(Math.imul(i*64+k+1,2654435761)>>>0)%100<(N.prob??100))ev.push({i,kit:srcOf(i),id:soundOf(i),s:Math.round((stepPos(k,i)+N.at)%1*len)%len,pitch:N.pitch||0,vol:(N.vol/100*v*m.v/100)**1.5})})})});
+  flat(x).forEach((v,k)=>{if(v&&(Math.imul(i*64+k+1,2654435761)>>>0)%100<(N.prob??100))ev.push({i,kit:srcOf(i),id:soundOf(i),s:Math.round((stepPos(k,i)+N.at)%1*len)%len,pitch:N.pitch||0,vol:(N.vol/100*v*m.v/100)**1.5})})})});
  const hats=ev.filter(e=>/^(ch|oh)/.test(e.id)),near=sr*.002;
  ev.forEach((e,n)=>{
   if(ev.some((o,m)=>m!==n&&o.i===e.i&&o.pitch===e.pitch&&Math.abs(o.s-e.s)<=near&&(o.vol>e.vol||o.vol===e.vol&&m<n)))return;
@@ -652,12 +675,17 @@ const DIGITS='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 // walks the state field by field; io(value,bits) writes the value or returns the one read
 function carry(s,io){
  const num=(o,k,b,m=1)=>{o[k]=Math.round(io(Math.round((+o[k]||0)*m),b))/m},one=(o,k,list,b)=>{o[k]=list[io(Math.max(0,list.indexOf(o[k])),b)]};
- const II=s.needles[1],ver=io(s.mix.some(x=>x.from)?5:II.pitch?4:II.prob<100?3:s.mix.some(x=>x.p)?2:1,4);if(ver<1||ver>5)throw 'version';
+ const II=s.needles[1],ver=io(s.disc.t.some(x=>!stepsOf(x))?6:s.mix.some(x=>x.from)?5:II.pitch?4:II.prob<100?3:s.mix.some(x=>x.p)?2:1,4);if(ver<1||ver>6)throw 'version';
  one(s,'kit',Object.keys(KITS),5);num(s,'bpm',8);num(s,'swing',6);one(s.disc,'steps',STEP_CHOICES,3);
  one(s.fx,'div',Object.keys(DIVS),3);num(s.fx,'ms',11);num(s.fx,'rev',7,10);num(s.fx,'dv',7);num(s.fx,'rv',7);
  s.needles.slice(0,2).forEach(N=>{num(N,'at',11,1440);num(N,'on',1);num(N,'vol',7);N.reads.forEach((_,i)=>num(N.reads,i,1))});
  s.mix.forEach((x,i)=>{num(x,'v',7);for(const k of['m','s','d','r'])num(x,k,1);one(x,'snd',ROLES,6);
-  const t=s.disc.t[i],n=io(t.length-MIN_STEPS,5)+MIN_STEPS,varied=io(+t.some(v=>v&&v!==1),1);s.disc.t[i]=Array.from({length:n},(_,k)=>!io(t[k]?1:0,1)?0:varied&&io(+(t[k]!==1),1)?io(Math.round((t[k]||1)*10),4)/10:1)});
+  const beats=s.disc.t[i],t=flat(beats),mixed=ver>5&&io(+!stepsOf(beats),1);
+  const counts=mixed?Array.from({length:BEATS_PER_TURN},(_,b)=>DIVISIONS[io(isBeats(beats)?DIVISIONS.indexOf(beats[b].length):0,3)]):null;
+  if(counts?.includes(undefined))throw 'split';
+  const n=counts?counts.reduce((a,c)=>a+c,0):io(t.length-MIN_STEPS,5)+MIN_STEPS,varied=io(+t.some(v=>v&&v!==1),1);
+  const out=Array.from({length:n},(_,k)=>!io(t[k]?1:0,1)?0:varied&&io(+(t[k]!==1),1)?io(Math.round((t[k]||1)*10),4)/10:1);
+  let from=0;s.disc.t[i]=counts?counts.map(c=>out.slice(from,from+=c)):shape(out)});
  s.mix.forEach(x=>x.p=ver>1?io((x.p+100)/5,6)*5-100:0);
  II.prob=ver>2?io(II.prob,7):100;II.pitch=ver>3?io(II.pitch+12,5)-12:0;
  s.mix.forEach(x=>{if(ver>4&&io(+!!x.from,1))one(x,'from',Object.keys(KITS),5);else delete x.from});
@@ -688,10 +716,10 @@ async function share(){
 async function pad(i){
  await audio();const t=ctx.currentTime;
  if(recording&&playing){
-  const j=Math.max(0,st.needles.findIndex(N=>N.on)),p=livePos()-st.needles[j].at,d=disc(),n=Math.floor(p*d.t[i].length)-1;let best=n;
-  for(let q=n;q<n+4;q++)if(Math.abs(stepPos(q,i)-p)<Math.abs(stepPos(best,i)-p))best=q;
+  const j=Math.max(0,st.needles.findIndex(N=>N.on)),p=livePos()-st.needles[j].at,d=disc(),len=lengthOf(d.t[i]),n=(Math.floor(p)-1)*len;let best=n;
+  for(let q=n;q<n+3*len;q++)if(Math.abs(stepPos(q,i)-p)<Math.abs(stepPos(best,i)-p))best=q;
   const k=wrap(best,i);if(best>=nextN[j][i])skip.add(j+':'+i+':'+best);
-  if(!d.t[i][k]){remember();d.t[i][k]=1;save();buttons()}
+  if(!valueAt(d.t[i],k)){remember();setValue(d.t[i],k,1);save();buttons()}
  }
  hit(i,t);hits.push([t,i,-1]);
 }
@@ -758,7 +786,7 @@ function skyArt(){
 function cellAt(x,y,p){
  const dx=x-C,dy=y-C,r=Math.hypot(dx,dy),i=Math.floor((R*EDGE-r)/band);if(i<0||i>7)return null;
  const u=p-SPIN*(Math.atan2(dy,dx)-NEEDLE)/TAU;let k=0,b=9;
- for(let j=0;j<disc().t[i].length;j++){let q=u-stepPos(j,i);q=Math.abs(q-Math.round(q));if(q<b){b=q;k=j}}
+ for(let j=0,len=lengthOf(disc().t[i]);j<len;j++){let q=u-stepPos(j,i);q=Math.abs(q-Math.round(q));if(q<b){b=q;k=j}}
  return[i,k];
 }
 const shown=()=>{const p=viewPos();if(!calm.matches||!playing)return p;const n=disc().steps;return Math.floor(p*n)/n};
@@ -773,16 +801,19 @@ function draw(){
  {const a=angle(0,p,0);g.strokeStyle=cream;g.globalAlpha=.7;g.lineWidth=1.3;g.beginPath();g.moveTo(C+Math.cos(a)*R*HOLE,C+Math.sin(a)*R*HOLE);g.lineTo(C+Math.cos(a)*R*.985,C+Math.sin(a)*R*.985);g.stroke();g.globalAlpha=1}
  const hov=spinning()||hand?null:mouse?cellAt(mouse[0],mouse[1],p):cursor&&document.activeElement===cv?cursor:null;
  TRACKS.forEach((T,i)=>{
-  const n=d.t[i].length,per=n%BEATS_PER_TURN?n>12?n:1:n/BEATS_PER_TURN,r=rad(i),quiet=st.mix[i].m||(solo&&!st.mix[i].s),dot=Math.min(band*.42,r*Math.PI/n*.84),f=Math.max(0,1-(now-flash[i])/.25);
+  const x_=d.t[i],v_=flat(x_),n=v_.length,per=n%BEATS_PER_TURN?n>12?n:1:n/BEATS_PER_TURN,r=rad(i),quiet=st.mix[i].m||(solo&&!st.mix[i].s),f=Math.max(0,1-(now-flash[i])/.25);
+  // each beat sizes its points by its own split
+  const sizeFor=count=>Math.min(band*.42,r*Math.PI/count*.84);
   if(f>0&&f<=1){g.globalAlpha=f*.45;g.globalCompositeOperation='screen';ring(g,r,band*.5,T.color);g.globalCompositeOperation='source-over';g.globalAlpha=1}
   for(let k=0;k<n;k++){
    const a=angle(k,p,i),x=C+Math.cos(a)*r,y=C+Math.sin(a)*r;
-   if(d.t[i][k]){
-    let q=1;if(playing||brake||hand)for(const N of st.needles)if(N.on&&N.reads[i]){let u=p-stepPos(k,i)-N.at;q=Math.min(q,u-Math.floor(u))}const z=dot*bulk(d.t[i][k])*(q<.06?1+.35*(1-q/.06):1);
+   const[beat_,sub]=isBeats(x_)?place(x_,k):[0,k%per],dot=sizeFor(isBeats(x_)?x_[beat_].length*BEATS_PER_TURN:n),weak=sub!==0;
+   if(v_[k]){
+    let q=1;if(playing||brake||hand)for(const N of st.needles)if(N.on&&N.reads[i]){let u=p-stepPos(k,i)-N.at;q=Math.min(q,u-Math.floor(u))}const z=dot*bulk(v_[k])*(q<.06?1+.35*(1-q/.06):1);
     g.globalAlpha=quiet?.3:1;g.fillStyle='#0d0c16';g.beginPath();g.arc(x,y,z+1.3,0,TAU);g.fill();
     g.fillStyle='#fbf0d6';g.beginPath();g.arc(x,y,z*.96,0,TAU);g.fill();
     g.globalAlpha=1;
-   }else{g.globalAlpha=k%per?.45:.95;g.fillStyle=cream;g.beginPath();g.arc(x,y,k%per?Math.max(.8,dot*.1):Math.max(1.4,dot*.19),0,TAU);g.fill();g.globalAlpha=1}
+   }else{g.globalAlpha=weak?.45:.95;g.fillStyle=cream;g.beginPath();g.arc(x,y,weak?Math.max(.8,dot*.1):Math.max(1.4,dot*.19),0,TAU);g.fill();g.globalAlpha=1}
    if(lift?lift.on&&lift.i===i&&lift.k===k:hov&&hov[0]===i&&hov[1]===k){g.strokeStyle=cream;g.lineWidth=1.3;g.beginPath();g.arc(x,y,dot+2,0,TAU);g.stroke()}
   }
  });
@@ -805,23 +836,41 @@ function arm(now,j){
 }
 
 /* ---------- Editing on the disc ---------- */
+/* The bar: "hit" adds and removes points; a number splits the beat that is tapped */
+let tool=0,picked={i:0,b:0},tapping=null;
+const beatOf=(i,k)=>{const x=disc().t[i];return isBeats(x)?place(x,k)[0]:Math.floor(k*BEATS_PER_TURN/x.length)};
+// hits move to the nearest new step and keep their strength
+function splitCell(c,n){const o=none(n);c.forEach((v,k)=>{if(v){const j=Math.min(n-1,Math.round(k*n/c.length));o[j]=Math.max(o[j],v)}});return o}
+function splitBeat(i,b,n){
+ const x=disc().t[i];picked={i,b};lights();
+ if(!isBeats(x))return note(`Track ${i+1} has ${x.length} steps a turn: its beats cannot be split.`,3000);
+ if(x[b].length===n)return;remember();x[b]=splitCell(x[b],n);resync();const keep=cursor;ui();cursor=keep;
+ $('live').textContent=`${nameOf(i)}, beat ${b+1}: split into ${n}`;
+}
+// the track and beat under a point of the disc
+function beatAt(x,y,p){
+ const c=cellAt(x,y,p);if(!c)return null;const u=p-SPIN*(Math.atan2(y-C,x-C)-NEEDLE)/TAU;
+ return{i:c[0],b:Math.floor((u-Math.floor(u))*BEATS_PER_TURN)%BEATS_PER_TURN};
+}
+/* The bar always shows a number: the split chosen, or, in hit mode, how the last beat touched is split */
+function lights(){const x=disc().t[picked.i],n=isBeats(x)?x[picked.b].length:0;[0,...DIVISIONS].forEach(k=>{press2('tool'+k,k===tool);$('tool'+k).classList.toggle('lit',!tool&&k===n)})}
 function set(i,k,v){
- const d=disc();if(d.t[i][k]===v)return;d.t[i][k]=v;save();buttons();
+ const x=disc().t[i];picked={i,b:beatOf(i,k)};lights();if(valueAt(x,k)===v)return;setValue(x,k,v);save();buttons();
  $('live').textContent=`${nameOf(i)}, step ${k+1}: ${say(v)}`;
 }
 const say=v=>!v?'empty':v===1?'on':`strength ${Math.round(v*100)}%`;
 async function preview(i,force){if(!playing){await audio();const t=ctx.currentTime;hit(i,t,undefined,force);hits.push([t,i,-1])}}
-const at=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+const pointOf=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
 const flip=xy=>toggleCell(cellAt(...xy,shown()));
-function toggleCell(c){if(!c)return;const v=disc().t[c[0]][c[1]]?0:1;remember();set(...c,v);if(v)preview(c[0]);return v}
+function toggleCell(c){if(!c)return;const v=valueAt(disc().t[c[0]],c[1])?0:1;remember();set(...c,v);if(v)preview(c[0]);return v}
 // holding a point and dragging up or down changes its strength
-const pick=xy=>{const c=cellAt(...xy,shown()),v=c&&disc().t[c[0]][c[1]];return v?{i:c[0],k:c[1],v,y:xy[1]}:null};
+const pick=xy=>{const c=cellAt(...xy,shown()),v=c&&valueAt(disc().t[c[0]],c[1]);return v?{i:c[0],k:c[1],v,y:xy[1]}:null};
 function weigh(y){
- const{i,k}=lift;if(!disc().t[i][k])return;if(!lift.on&&Math.abs(y-lift.y)<4)return;
- const v=level(lift.v+(lift.y-y)/70);lift.on=true;if(v===disc().t[i][k])return;
+ const{i,k}=lift;if(!valueAt(disc().t[i],k))return;if(!lift.on&&Math.abs(y-lift.y)<4)return;
+ const v=level(lift.v+(lift.y-y)/70);lift.on=true;if(v===valueAt(disc().t[i],k))return;
  if(!lift.moved){remember();lift.moved=true}set(i,k,v);
 }
-function drop(){const l=lift;lift=null;if(l.moved)preview(l.i,disc().t[l.i][l.k]||1);return l}
+function drop(){const l=lift;lift=null;if(l.moved)preview(l.i,valueAt(disc().t[l.i],l.k)||1);return l}
 // drag the needle by its knob on the rim
 let drag=0,dragId=-1,handId=-1;
 const knobAt=([x,y],reach)=>st.needles.findIndex((N,j)=>{const a=NEEDLE+SPIN*N.at*TAU;return j&&N.on&&Math.hypot(x-C-Math.cos(a)*R*KNOB,y-C-Math.sin(a)*R*KNOB)<Math.max(reach,R*.06)});
@@ -838,7 +887,7 @@ const dragTo=([x,y])=>{let u=SPIN*(Math.atan2(y-C,x-C)-NEEDLE)/TAU;moveNeedle(dr
    so one hand can scratch while the other plays. */
 const isFinger=e=>e.pointerType!=='mouse', HOLD=230;
 const landed=new Map();let holding,brush=-1,byFinger=false;
-const busy=()=>drag||hand||lift||brush>=0;
+const busy=()=>drag||hand||lift||brush>=0||tapping?.spinning;
 cv.addEventListener('touchstart',e=>{const b=cv.getBoundingClientRect();
  if(busy()||[...e.changedTouches].some(t=>{const xy=[t.clientX-b.left,t.clientY-b.top];return knobAt(xy,20)>0||onGrip(xy,true)}))e.preventDefault()},{passive:false});
 cv.addEventListener('touchmove',e=>{if(busy()&&e.cancelable)e.preventDefault()},{passive:false});
@@ -849,17 +898,29 @@ function fingerDown(id,xy){
  holding=setTimeout(()=>{landed.delete(id);navigator.vibrate?.(8);
   if(l)lift={...l,on:true,id};else{brush=id;remember();set(...c,1);preview(c[0])}},HOLD);
 }
-const paintTo=(xy,v)=>{const c=cellAt(...xy,shown());if(c&&!disc().t[c[0]][c[1]]!==!v)set(...c,v)};
+const paintTo=(xy,v)=>{const c=cellAt(...xy,shown());if(c&&!valueAt(disc().t[c[0]],c[1])!==!v)set(...c,v)};
 cv.addEventListener('pointerdown',e=>{
  if(e.button>0)return;
- const f=byFinger=isFinger(e),xy=at(e),id=e.pointerId,j=drag?0:knobAt(xy,f?20:0);
+ const f=byFinger=isFinger(e),xy=pointOf(e),id=e.pointerId,j=drag?0:knobAt(xy,f?20:0);
  if(j>0){drag=j;dragId=id;mouse=null;cv.setPointerCapture(id);return}
+ const q=Math.hypot(xy[0]-C,xy[1]-C)/R;
+ if(tool&&!hand&&q<=EDGE&&!onSun(xy)){
+  const target=beatAt(...xy,shown());if(!target||tapping)return;
+  mouse=f?null:xy;cursor=null;const me=tapping={id,xy,target,spinning:spinning()};
+  if(me.spinning){cv.setPointerCapture(id);me.wait=setTimeout(()=>{if(tapping===me)scratchFrom(me,me.xy)},HOLD)}
+  return;
+ }
  if(!hand&&onGrip(xy,f)){mouse=null;cv.setPointerCapture(id);cv.style.cursor='grabbing';handId=id;grab(xy).catch(()=>{});return}
  if(f){mouse=null;cursor=null;fingerDown(id,xy);return}
  if(onSun(xy)){rewind();return}
  mouse=xy;cursor=null;lift=pick(xy);if(lift){lift.id=id;cv.setPointerCapture(id);return}const v=flip(xy);if(v!==undefined){press={v,from:xy,moved:false};cv.setPointerCapture(id)}});
+function scratchFrom(me,xy){clearTimeout(me.wait);tapping=null;mouse=null;cv.style.cursor='grabbing';handId=me.id;grab(xy).catch(()=>{})}
 cv.addEventListener('pointermove',e=>{
- const xy=at(e),id=e.pointerId;
+ const xy=pointOf(e),id=e.pointerId;
+ if(tapping&&id===tapping.id){
+  if(Math.hypot(xy[0]-tapping.xy[0],xy[1]-tapping.xy[1])>7){if(tapping.spinning&&playing)scratchFrom(tapping,tapping.xy);else{clearTimeout(tapping.wait);tapping=null}}
+  return;
+ }
  if(drag&&id===dragId){dragTo(xy);return}
  if(hand&&id===handId){scratch(xy);return}
  if(lift&&id===lift.id){if(!isFinger(e))mouse=xy;weigh(xy[1]);return}
@@ -871,28 +932,38 @@ cv.addEventListener('pointermove',e=>{
  if(press.moved)paintTo(xy,press.v)});
 for(const x of['pointerup','pointercancel'])cv.addEventListener(x,e=>{
  const id=e.pointerId,up=x==='pointerup',s=landed.get(id);
+ if(tapping&&id===tapping.id){const{target,wait}=tapping;clearTimeout(wait);tapping=null;if(up&&tool)splitBeat(target.i,target.b,tool)}
  if(!isFinger(e))press=null;if(id===dragId){drag=0;dragId=-1}if(id===brush)brush=-1;
- if(lift&&id===lift.id){const l=drop();if(!l.on&&up&&disc().t[l.i][l.k]){remember();set(l.i,l.k,0)}}
+ if(lift&&id===lift.id){const l=drop();if(!l.on&&up&&valueAt(disc().t[l.i],l.k)){remember();set(l.i,l.k,0)}}
  if(hand&&id===handId){handId=-1;release();cv.style.cursor=''}
  if(s){landed.delete(id);clearTimeout(holding);if(up){if(onSun(s.xy))rewind();else toggleCell(s.c)}}});
 cv.addEventListener('pointerleave',()=>mouse=null);
 cv.addEventListener('keydown',e=>{
- const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key],row=cursor?(cursor[0]+(m?.[0]||0)+8)%8:0,n=disc().t[row].length;
- if(m){cursor=cursor?[row,(Math.min(cursor[1],n-1)+m[1]+n)%n]:[0,0];mouse=null;e.preventDefault();$('live').textContent=`${nameOf(cursor[0])}, step ${cursor[1]+1}: ${say(disc().t[cursor[0]][cursor[1]])}`}
- else if(/^[-+=]$/.test(e.key)&&cursor&&!spinning()){const v=disc().t[cursor[0]][cursor[1]];if(v){remember();const w=level(v+(e.key==='-'?-.1:.1));set(...cursor,w);preview(cursor[0],w)}}
- else if(e.key==='Enter'&&cursor&&!spinning()){const v=disc().t[cursor[0]][cursor[1]]?0:1;remember();set(...cursor,v);if(v)preview(cursor[0])}});
+ const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key],bracket=(e.key==='['||e.key===']')&&!e.ctrlKey&&!e.metaKey;
+ const row=cursor?(cursor[0]+(m?.[0]||0)+8)%8:0,n=lengthOf(disc().t[row]),col=cursor?Math.min(cursor[1],n-1):0;
+ const tell=()=>$('live').textContent=`${nameOf(cursor[0])}, step ${cursor[1]+1}: ${say(valueAt(disc().t[cursor[0]],cursor[1]))}`;
+ if(m){cursor=cursor?[row,(col+m[1]+n)%n]:[0,0];picked={i:cursor[0],b:beatOf(...cursor)};lights();mouse=null;e.preventDefault();tell()}
+ else if(bracket){e.preventDefault();if(!cursor){cursor=[0,0];return tell()}
+  const[i]=cursor,x=disc().t[i],b=beatOf(i,col);if(!isBeats(x))return splitBeat(i,b,0);
+  const to=DIVISIONS[DIVISIONS.indexOf(x[b].length)+(e.key===']'?1:-1)];if(!to)return;
+  // the cursor stays in its beat
+  const sub=place(x,col)[1];splitBeat(i,b,to);const before=disc().t[i].slice(0,b).reduce((a,c)=>a+c.length,0);cursor=[i,before+Math.min(sub,to-1)]}
+ else if(/^[-+=]$/.test(e.key)&&cursor&&!spinning()){const v=valueAt(disc().t[cursor[0]],col);if(v){remember();const w=level(v+(e.key==='-'?-.1:.1));set(cursor[0],col,w);preview(cursor[0],w)}}
+ else if(e.key==='Enter'&&cursor&&!spinning()){const v=valueAt(disc().t[cursor[0]],col)?0:1;remember();set(cursor[0],col,v);if(v)preview(cursor[0])}});
 
 /* ---------- Panel ---------- */
 const readRow=j=>`<div class="line" style="border:0;padding:0" role="group" aria-label="Tracks that needle ${ROMAN[j]} reads"><span><span class="caps">${ROMAN[j]}</span> reads</span><div class="set reads">${TRACKS.map((T,i)=>`<button id="read${j}-${i}" style="--c:${T.color}"></button>`).join('')}</div></div>`;
 $('needles').innerHTML=`<div class="line"><span>needle</span><div class="set">${NEEDLES.map((N,j)=>`<button id="needle${j}" class="caps" aria-label="Needle ${ROMAN[j]}">${ROMAN[j]}</button>`).join('')}</div></div>`+NEEDLES.map((N,j)=>j?`${readRow(j)}<div class="pair"><label for="at${j}">position <b id="atv${j}" class="deg" tabindex="0" title="Double-click to type the angle"></b><input id="at${j}" type="range" min="0" max="359.75" step="0.25"></label><label for="nvol${j}">volume <b id="nvolv${j}"></b><input id="nvol${j}" aria-label="Needle ${ROMAN[j]} volume" type="range" min="0" max="100"></label><label for="prob${j}">probability <b id="probv${j}"></b><input id="prob${j}" aria-label="Needle ${ROMAN[j]} probability" type="range" min="0" max="100" step="5"></label><label for="pitch${j}">pitch <b id="pitchv${j}"></b><input id="pitch${j}" aria-label="Needle ${ROMAN[j]} pitch in semitones" type="range" min="-12" max="12"></label></div>`:readRow(j)).join('');
 $('steps').innerHTML=STEP_CHOICES.map(n=>`<button id="steps${n}">${n}</button>`).join('');
 $('kit').innerHTML=['recordings','synthesis'].map((g,i)=>`<optgroup label="${g}">${Object.entries(KITS).filter(([,x])=>!!x.synth===!!i).map(([k,x])=>`<option value="${k}">${x.name}</option>`).join('')}</optgroup>`).join('');
-const lengths=Array.from({length:MAX_STEPS-MIN_STEPS+1},(_,k)=>`<option>${k+MIN_STEPS}</option>`).join('');
+$('tools').innerHTML='<button id="tool0" title="Tap adds or removes a hit">hit</button><span>split beat</span>'+DIVISIONS.map(n=>`<button id="tool${n}" aria-label="Split a beat into ${n}" title="Tap a beat to split it into ${n}">${n}</button>`).join('');
+[0,...DIVISIONS].forEach(n=>$('tool'+n).onclick=()=>{tool=n;lights()});
+const lengths='<option value="0" disabled>mix</option>'+Array.from({length:MAX_STEPS-MIN_STEPS+1},(_,k)=>`<option>${k+MIN_STEPS}</option>`).join('');
 $('tracks').innerHTML=TRACKS.map((T,i)=>`<div class="t" style="--c:${T.color};--f:${T.fg}"><button class="pad" id="pad${i}" title="Play (key ${i+1}), drag down to clear the track" aria-label="Play track ${i+1}"><span>${i+1}</span></button><button id="snd${i}" class="snd" aria-haspopup="dialog"></button><input id="vol${i}" type="range" min="0" max="100" aria-label="Track ${i+1} volume"><select id="len${i}" class="len" title="Track steps" aria-label="Track ${i+1} steps">${lengths}</select><button class="m" id="dly${i}" title="Delay" aria-label="Delay on track ${i+1}">d</button><button class="m" id="rev${i}" title="Reverb" aria-label="Reverb on track ${i+1}">r</button><button class="m" id="mute${i}" title="Mute" aria-label="Mute track ${i+1}">m</button><button class="m" id="solo${i}" title="Solo" aria-label="Solo track ${i+1}">s</button><span class="lbl">pan</span><input id="pan${i}" class="pan" type="range" min="-100" max="100" step="5" aria-label="Track ${i+1} pan"><button id="panv${i}" class="panv" title="Center" aria-label="Center track ${i+1}"></button></div>`).join('');
 $('divs').innerHTML=Object.keys(DIVS).map((k,i)=>`<button id="div${i}">${k}</button>`).join('');
 const press2=(id,v)=>$(id).setAttribute('aria-pressed',!!v);
 function transport(){$('play').innerHTML=playing?'<svg viewBox="0 0 10 10"><path d="M1 0h3v10H1zM6 0h3v10H6z"/></svg>':'<svg viewBox="0 0 10 10"><path d="M2 0l8 5-8 5z"/></svg>';$('play').setAttribute('aria-label',playing?'Stop':'Play');$('play').title=(playing?'Stop':'Play')+' (space)'}
-function buttons(){$('undo').disabled=!past.length;$('redo').disabled=!future.length;$('clear').disabled=!disc().t.some(x=>x.some(Boolean))}
+function buttons(){$('undo').disabled=!past.length;$('redo').disabled=!future.length;$('clear').disabled=!disc().t.some(x=>flat(x).some(Boolean))}
 function needleUi(){
  st.needles.forEach((N,j)=>{press2('needle'+j,N.on);
   N.reads.forEach((v,i)=>{const b=$(`read${j}-${i}`);press2(b.id,v);b.disabled=!N.on;b.title=b.ariaLabel=`Track ${i+1}: ${nameOf(i)}`});if(!j)return;
@@ -933,14 +1004,15 @@ function fxUi(){
 const panUi=i=>{const v=st.mix[i].p;$('pan'+i).value=v;$('panv'+i).textContent=!v?'center':(v<0?'left ':'right ')+Math.abs(v)+'%'};
 function ui(){kitUi();fxUi();
  $('bpm').value=st.bpm;$('bpmv').textContent=st.bpm;$('swing').value=st.swing;$('swingv').textContent=st.swing+'%';
- needleUi();STEP_CHOICES.forEach(n=>press2('steps'+n,disc().t.every(x=>x.length===n)));
- st.mix.forEach((x,i)=>{$('vol'+i).value=x.v;panUi(i);$('len'+i).value=disc().t[i].length;{const b=$('snd'+i),from=x.from&&x.from!==st.kit?' \u00b7 '+KITS[x.from].name:'';b.textContent=nameOf(i)+from;b.title=b.ariaLabel=`Track ${i+1} sound: ${nameOf(i)}${from}`}press2('dly'+i,x.d);press2('rev'+i,x.r);press2('mute'+i,x.m);press2('solo'+i,x.s)});
+ needleUi();STEP_CHOICES.forEach(n=>press2('steps'+n,disc().t.every(x=>stepsOf(x)===n)));lights();
+ st.mix.forEach((x,i)=>{$('vol'+i).value=x.v;panUi(i);$('len'+i).value=stepsOf(disc().t[i]);{const b=$('snd'+i),from=x.from&&x.from!==st.kit?' \u00b7 '+KITS[x.from].name:'';b.textContent=nameOf(i)+from;b.title=b.ariaLabel=`Track ${i+1} sound: ${nameOf(i)}${from}`}press2('dly'+i,x.d);press2('rev'+i,x.r);press2('mute'+i,x.m);press2('solo'+i,x.s)});
  press2('rec',recording);cursor=null;buttons();mix();save();
 }
 // changes the steps of one track, or all, keeping each point close to where it was
-function resize(n,only){const d=disc();if(d.t.every((x,i)=>x.length===n||(only!==undefined&&i!==only)))return;remember();d.t=d.t.map((x,i)=>{if(only!==undefined&&i!==only)return x;const y=none(n);x.forEach((v,k)=>{if(v){const q=Math.round(k*n/x.length)%n;y[q]=Math.max(y[q],v)}});return y});if(only===undefined)d.steps=n;resync();ui()}
+function resize(n,only){const d=disc();if(d.t.every((x,i)=>stepsOf(x)===n||(only!==undefined&&i!==only)))return;remember();d.t=d.t.map((x,i)=>{if(only!==undefined&&i!==only)return x;const y=none(n),len=lengthOf(x);
+  flat(x).forEach((v,k)=>{if(v){let pos=k/len;if(isBeats(x)){const[b,j]=place(x,k);pos=(b+j/x[b].length)/BEATS_PER_TURN}const q=Math.round(pos*n)%n;y[q]=Math.max(y[q],v)}});return shape(y)});if(only===undefined)d.steps=n;resync();ui()}
 const PULL=24; // how far, in pixels, a pad is pulled to clear its track
-function clearTrack(i){const d=disc();if(!d.t[i].some(Boolean))return;navigator.vibrate?.(8);remember();d.t[i]=none(d.t[i].length);ui();$('live').textContent=`${nameOf(i)}: track cleared`}
+function clearTrack(i){const d=disc();if(!flat(d.t[i]).some(Boolean))return;navigator.vibrate?.(8);remember();d.t[i]=silent(d.t[i]);ui();$('live').textContent=`${nameOf(i)}: track cleared`}
 function angleEdit(j){
  const b=$('atv'+j);let tap=-999;
  const open=()=>{if(!st.needles[j].on||b.hidden)return;const x=document.createElement('input');x.type='text';x.inputMode='decimal';x.className='degin';x.value=Math.round(st.needles[j].at*1440)/4;x.setAttribute('aria-label',`Needle ${ROMAN[j]} position in degrees`);
@@ -959,7 +1031,7 @@ $('rec').onclick=()=>{recording=!recording;ui()};
 $('bpm').oninput=e=>setBpm(+e.target.value);
 $('swing').oninput=e=>{st.swing=+e.target.value;ui()};
 $('undo').onclick=()=>travel(past,future);$('redo').onclick=()=>travel(future,past);
-$('clear').onclick=()=>{remember();disc().t=disc().t.map(x=>none(x.length));ui()};
+$('clear').onclick=()=>{remember();disc().t=disc().t.map(silent);ui()};
 function rewind(){const seen=viewPos();basePos=0;hits=[];if(brake)tapeNode?.({mode:0});glide=brake=null;if(playing){baseT=ctx.currentTime+.03;findNext(0);tick()}else settle(seen,400)}
 $('zero').onclick=rewind;
 // picking a division locks the delay to the BPM; moving the time sets it free
