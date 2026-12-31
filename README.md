@@ -1,6 +1,6 @@
 # Dream Machine V
 
-**[Open the live app](https://dream-machine-v.pages.dev)** · [Support the project](https://buymeacoffee.com/cafecanela)
+**[Open the live app](https://dream-machine-v.pages.dev)** · [Support the project](https://buymeacoffee.com/habacuque)
 
 A turntable that is a drum sequencer. Each sound lives on its own track of the disc and plays when its point passes the needle. It runs in the browser, with nothing to install.
 
@@ -53,7 +53,7 @@ The site is automatically updated from the `main` branch when changes are pushed
 
 If you find Dream Machine V useful, you can support its development with a voluntary contribution:
 
-**https://buymeacoffee.com/cafecanela**
+**https://buymeacoffee.com/habacuque**
 
 
 ## Run it on your computer
